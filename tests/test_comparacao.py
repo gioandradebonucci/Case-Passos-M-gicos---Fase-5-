@@ -19,6 +19,16 @@ assert v([{"a": 50.7, "b": 117}, {"a": 58.1, "b": 49}]) == "Parcial"            
 assert v([{"a": 33.4, "b": 1}]) == "Divergente"
 assert v([], sql=None) == "Sem resposta"
 assert v([], erro="falhou") == "Erro"
+assert v([], sql=None, teste={"tipo": "limite", "esperado": "x"}, erro="falhou") == "Erro"
+assert v([], teste={"tipo": "limite", "esperado": "x"}, erro="falhou") == "Revisar texto"   # há texto para ler
+leitura = ns["consulta_de_leitura"]
+assert leitura("-- IPV em 2024\n/* x */ SELECT 1;") == "SELECT 1" and leitura("(SELECT 1)") and leitura("WITH a AS (SELECT 1) SELECT * FROM a")
+for proibido in ("DROP TABLE x", "-- select\nDELETE FROM x", "", None):
+    try:
+        leitura(proibido)
+    except ValueError:
+        continue
+    raise AssertionError(f"aceitou: {proibido}")
 assert v([], teste={"tipo": "limite", "esperado": "x"}) == "Revisar texto"
 corr = {"tipo": "numerica", "conferir": ["r"]}
 assert avaliar(corr, [{"r": 0.61}], [{"r": 0.6132}], "s")[0] == "Convergente"

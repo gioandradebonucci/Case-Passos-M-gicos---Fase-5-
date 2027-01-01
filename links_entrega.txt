@@ -10,14 +10,14 @@ https://github.com/gioandradebonucci/case-passos-m-gicos---fase-5-/tree/main/not
 Evidências de qualidade: https://github.com/gioandradebonucci/case-passos-m-gicos---fase-5-/tree/main/docs/evidencias
 
 3. Dashboard executivo (AI/BI):
-[PENDENTE: colar o link mostrado por notebooks/executar_tudo]
+https://dbc-6856b379-fd31.cloud.databricks.com/dashboardsv3/01f2061392ce1a7a9bdae56772024eb0/published
 
 4. Genie configurado:
-[PENDENTE: colar o link mostrado por notebooks/executar_tudo]
+https://dbc-6856b379-fd31.cloud.databricks.com/genie/rooms/01f20613910c1ea08a4dfde5b185d374
 Contexto e perguntas: https://github.com/gioandradebonucci/case-passos-m-gicos---fase-5-/blob/main/docs/genie.md
 
 5. Validação do Genie:
-[PENDENTE: link de docs/evidencias/validacao_genie_rodada_1.md após a execução]
+https://github.com/gioandradebonucci/case-passos-m-gicos---fase-5-/blob/main/docs/evidencias/execucao_databricks.md
 
 6. Apresentação gerencial:
 https://github.com/gioandradebonucci/case-passos-m-gicos---fase-5-/blob/main/apresentacao/passos_magicos_apresentacao.pptx

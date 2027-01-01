@@ -24,7 +24,7 @@ Respostas completas às 11 perguntas: [`docs/respostas_negocio.md`](docs/respost
 | 2 | Camada analítica | [`notebooks/`](notebooks), [dicionário](docs/dicionario_camada_analitica.md) e [evidências de qualidade](docs/evidencias/dq_resultados_execucao_local.csv) |
 | 3 | Dashboard executivo | [`dashboard/passos_magicos.lvdash.json`](dashboard/passos_magicos.lvdash.json), publicado pelo notebook 08 |
 | 4 | Genie configurado | [`docs/genie.md`](docs/genie.md), publicado pelo notebook 07 |
-| 5 | Validação do Genie | notebook 09, com registro em `docs/evidencias/validacao_genie_rodada_N.md` |
+| 5 | Validação do Genie | notebook 09 e [resultado da rodada 1](docs/evidencias/execucao_databricks.md) |
 | 6 | Apresentação gerencial | [`apresentacao/passos_magicos_apresentacao.pptx`](apresentacao/passos_magicos_apresentacao.pptx) |
 | 7 | Vídeo | [`docs/roteiro_video.md`](docs/roteiro_video.md) |
 

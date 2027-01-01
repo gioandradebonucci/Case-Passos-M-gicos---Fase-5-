@@ -67,9 +67,7 @@ def perguntar(texto, espera_max=300):
 
 
 def executar_consulta(sql):
-    sql = sql.strip().rstrip(";")
-    assert sql.lower().startswith(("select", "with")), "Só consultas de leitura são executadas."
-    return [r.asDict() for r in spark.sql(sql).collect()]
+    return [r.asDict() for r in spark.sql(consulta_de_leitura(sql)).collect()]
 
 # COMMAND ----------
 
@@ -97,7 +95,7 @@ df = spark.createDataFrame(linhas, "rodada INT, executado_em TIMESTAMP, teste ST
                                    "sql_referencia STRING, resultado_referencia STRING, sql_genie STRING, resultado_genie STRING, "
                                    "resposta_genie STRING, veredito STRING, detalhe STRING")
 df.write.mode("append").saveAsTable(VALIDACAO)
-display(spark.sql(f"SELECT rodada, teste, veredito, pergunta, detalhe, resultado_referencia, resultado_genie, resposta_genie "
+display(spark.sql(f"SELECT rodada, teste, veredito, pergunta, detalhe, resultado_referencia, resultado_genie, resposta_genie, sql_genie "
                   f"FROM {VALIDACAO} ORDER BY rodada DESC, teste"))
 
 # COMMAND ----------

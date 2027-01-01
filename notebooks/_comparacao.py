@@ -5,7 +5,16 @@
 
 # COMMAND ----------
 
+import re
 from decimal import Decimal
+
+
+def consulta_de_leitura(sql):
+    """Tira comentários, parênteses e ';' das pontas e recusa o que não for SELECT ou WITH."""
+    limpo = re.sub(r"^(\s|--[^\n]*(\n|$)|/\*.*?\*/)+", "", sql or "", flags=re.S).rstrip().rstrip(";")
+    if not re.match(r"\(*\s*(select|with)\b", limpo, flags=re.I):
+        raise ValueError(f"Só consultas de leitura são executadas. Início do SQL recebido: {(sql or '')[:80]!r}")
+    return limpo
 
 
 def _numeros(linhas, colunas=None):
@@ -28,11 +37,11 @@ def _equivale(esperado, obtido, tolerancia=0.06):
 
 def avaliar(teste, referencia, resultado, sql_genie, erro=None):
     """Devolve (veredito, detalhe)."""
-    if erro:
+    if erro and not (teste["tipo"] == "limite" and sql_genie):
         return "Erro", erro
-    if teste["tipo"] == "limite":
+    if teste["tipo"] == "limite":                                # o que vale é o texto; falha no SQL vira observação
         usou = "gerou uma consulta" if sql_genie else "não gerou consulta"
-        return "Revisar texto", f"O Genie {usou}. Esperado: {teste['esperado']}"
+        return "Revisar texto", f"O Genie {usou}. Esperado: {teste['esperado']}" + (f" Observação: o SQL não pôde ser conferido ({erro})" if erro else "")
     if not sql_genie:
         return "Sem resposta", "O Genie não gerou SQL para uma pergunta que os dados respondem."
     obtidos, faltando = _numeros(resultado), []

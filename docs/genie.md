@@ -52,7 +52,8 @@ exemplos dados ao Genie.
 **Registro.** Cada execução grava uma rodada em `passos_gold.genie_validacao` e um arquivo em `docs/evidencias/validacao_genie_rodada_N.md`. Nele ficam o SQL do Genie,
 o resultado e o espaço para a análise. Ao encontrar uma divergência: ajuste `_genie_config.py`, rode o 07 e o 09 e compare as rodadas.
 
-**Situação:** os valores de referência foram conferidos em execução local. As respostas do Genie serão registradas na primeira execução no workspace.
+**Situação:** na rodada 1, as seis perguntas numéricas convergiram (18 de 18 valores) e o Genie reconheceu os dois limites. Análise e ajustes em
+[`execucao_databricks.md`](evidencias/execucao_databricks.md).
 
 ## Requisito 4. Do painel à recomendação
 

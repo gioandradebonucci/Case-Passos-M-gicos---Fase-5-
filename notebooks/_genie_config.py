@@ -32,7 +32,7 @@ REGRAS OBRIGATÓRIAS
 7. Mostre o número de alunos do grupo. Abaixo de 30, avise que a amostra é pequena.
 
 DEFINIÇÕES
-- INDE: índice global de 0 a 10. Pedra: Quartzo (até 6), Ágata (até 7), Ametista (abaixo de 8), Topázio (8 ou mais).
+- INDE: índice global de 0 a 10. Pedra: Quartzo (até 6), Ágata (até 7), Ametista (abaixo de 8), Topázio (8 ou mais). A Pedra vem só do INDE: nunca classifique IPV, IDA ou outro indicador em Pedras.
 - IDA desempenho; IEG engajamento; IAA autoavaliação; IPS psicossocial; IPP psicopedagógico; IPV ponto de virada; IAN adequação de nível.
 - Prioridade Alta: 3 ou 4 sinais entre IEG < 8, IDA < 5, IPV < 6,5 e atraso de fase. É triagem, não diagnóstico.
 - Permanência: presente_ano_seguinte. Nula em 2025. Compare só Anos Iniciais e Anos Finais. Quem não aparece "saiu da base"; o motivo não é conhecido.
