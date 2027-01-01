@@ -1,0 +1,3049 @@
+{
+  "datasets": [
+    {
+      "name": "base",
+      "displayName": "Alunos por ano",
+      "queryLines": [
+        "SELECT id_aluno, CAST(ano_pede AS STRING) AS ano, segmento, genero, tipo_instituicao, pedra, fase_num, fase_nome,\n",
+        "       inde, ida, ieg, iaa, ips, ipp, ipv, nota_mat, nota_por, CASE WHEN ieg < 6 THEN '1. abaixo de 6' WHEN ieg < 8 THEN '2. 6 a 8' WHEN ieg < 9 THEN '3. 8 a 9' WHEN ieg >= 9 THEN '4. 9 ou mais' END AS faixa_ieg,\n",
+        "       CASE faixa_defasagem WHEN 'Severa' THEN '1. Severa' WHEN 'Moderada' THEN '2. Moderada' WHEN 'Em fase' THEN '3. Em fase'\n",
+        "            WHEN 'Adiantado' THEN '4. Adiantado' END AS situacao_nivel,\n",
+        "       CASE WHEN em_atraso THEN 1.0 ELSE 0.0 END AS atraso, CASE WHEN em_atraso_regua_2024 THEN 1.0 ELSE 0.0 END AS atraso_regua,\n",
+        "       CASE WHEN faixa_defasagem = 'Severa' THEN 1.0 ELSE 0.0 END AS severa, CASE WHEN faixa_defasagem = 'Moderada' THEN 1.0 ELSE 0.0 END AS moderada,\n",
+        "       CASE WHEN faixa_defasagem = 'Em fase' THEN 1.0 ELSE 0.0 END AS em_fase, CASE WHEN faixa_defasagem = 'Adiantado' THEN 1.0 ELSE 0.0 END AS adiantado,\n",
+        "       CASE WHEN pedra = 'Quartzo' THEN 1.0 ELSE 0.0 END AS quartzo, CASE WHEN pedra = 'Ágata' THEN 1.0 ELSE 0.0 END AS agata,\n",
+        "       CASE WHEN pedra = 'Ametista' THEN 1.0 ELSE 0.0 END AS ametista, CASE WHEN pedra = 'Topázio' THEN 1.0 ELSE 0.0 END AS topazio,\n",
+        "       CASE WHEN prioridade IS NULL THEN NULL WHEN prioridade = 'Alta' THEN 1.0 ELSE 0.0 END AS prioridade_alta,\n",
+        "       CASE WHEN prioridade = 'Alta' THEN 1.0 ELSE 0.0 END AS qtd_alta,\n",
+        "       CASE WHEN presente_ano_seguinte IS NULL OR segmento_ordem > 2 OR ieg IS NULL THEN NULL WHEN presente_ano_seguinte THEN 1.0 ELSE 0.0 END AS permanece,\n",
+        "       CASE WHEN iaa IS NULL OR iaa = 0 THEN NULL WHEN iaa >= 8 AND ida < 5 THEN 1.0 ELSE 0.0 END AS ve_bem_ida_baixo,\n",
+        "       CASE WHEN ips IS NULL THEN NULL WHEN ips < 5 THEN 1.0 ELSE 0.0 END AS ips_baixo\n",
+        "FROM workspace.passos_gold.fato_aluno_ano\n",
+        "WHERE em_escopo_indicadores\n"
+      ]
+    },
+    {
+      "name": "atual",
+      "displayName": "Alunos em 2025",
+      "queryLines": [
+        "SELECT id_aluno, CAST(ano_pede AS STRING) AS ano, segmento, genero, tipo_instituicao, pedra, fase_num, fase_nome,\n",
+        "       inde, ida, ieg, iaa, ips, ipp, ipv, nota_mat, nota_por, CASE WHEN ieg < 6 THEN '1. abaixo de 6' WHEN ieg < 8 THEN '2. 6 a 8' WHEN ieg < 9 THEN '3. 8 a 9' WHEN ieg >= 9 THEN '4. 9 ou mais' END AS faixa_ieg,\n",
+        "       CASE faixa_defasagem WHEN 'Severa' THEN '1. Severa' WHEN 'Moderada' THEN '2. Moderada' WHEN 'Em fase' THEN '3. Em fase'\n",
+        "            WHEN 'Adiantado' THEN '4. Adiantado' END AS situacao_nivel,\n",
+        "       CASE WHEN em_atraso THEN 1.0 ELSE 0.0 END AS atraso, CASE WHEN em_atraso_regua_2024 THEN 1.0 ELSE 0.0 END AS atraso_regua,\n",
+        "       CASE WHEN faixa_defasagem = 'Severa' THEN 1.0 ELSE 0.0 END AS severa, CASE WHEN faixa_defasagem = 'Moderada' THEN 1.0 ELSE 0.0 END AS moderada,\n",
+        "       CASE WHEN faixa_defasagem = 'Em fase' THEN 1.0 ELSE 0.0 END AS em_fase, CASE WHEN faixa_defasagem = 'Adiantado' THEN 1.0 ELSE 0.0 END AS adiantado,\n",
+        "       CASE WHEN pedra = 'Quartzo' THEN 1.0 ELSE 0.0 END AS quartzo, CASE WHEN pedra = 'Ágata' THEN 1.0 ELSE 0.0 END AS agata,\n",
+        "       CASE WHEN pedra = 'Ametista' THEN 1.0 ELSE 0.0 END AS ametista, CASE WHEN pedra = 'Topázio' THEN 1.0 ELSE 0.0 END AS topazio,\n",
+        "       CASE WHEN prioridade IS NULL THEN NULL WHEN prioridade = 'Alta' THEN 1.0 ELSE 0.0 END AS prioridade_alta,\n",
+        "       CASE WHEN prioridade = 'Alta' THEN 1.0 ELSE 0.0 END AS qtd_alta,\n",
+        "       CASE WHEN presente_ano_seguinte IS NULL OR segmento_ordem > 2 OR ieg IS NULL THEN NULL WHEN presente_ano_seguinte THEN 1.0 ELSE 0.0 END AS permanece,\n",
+        "       CASE WHEN iaa IS NULL OR iaa = 0 THEN NULL WHEN iaa >= 8 AND ida < 5 THEN 1.0 ELSE 0.0 END AS ve_bem_ida_baixo,\n",
+        "       CASE WHEN ips IS NULL THEN NULL WHEN ips < 5 THEN 1.0 ELSE 0.0 END AS ips_baixo\n",
+        "FROM workspace.passos_gold.fato_aluno_ano\n",
+        "WHERE em_escopo_indicadores AND ano_pede = 2025\n"
+      ]
+    },
+    {
+      "name": "transicao",
+      "displayName": "Mesmos alunos entre anos",
+      "queryLines": [
+        "SELECT CONCAT(t.ano_base, ' para ', t.ano_seguinte) AS periodo, f.segmento, f.genero, f.tipo_instituicao,\n",
+        "       t.delta_ida, t.delta_inde, CASE WHEN t.movimento_pedra IS NULL THEN NULL WHEN t.movimento_pedra = 'Subiu' THEN 1.0 ELSE 0.0 END AS subiu,\n",
+        "       CASE WHEN t.movimento_pedra IS NULL THEN NULL WHEN t.movimento_pedra = 'Caiu' THEN 1.0 ELSE 0.0 END AS caiu\n",
+        "FROM workspace.passos_gold.fato_transicao_anual t\n",
+        "JOIN workspace.passos_gold.fato_aluno_ano f ON f.id_aluno = t.id_aluno AND f.ano_pede = t.ano_base\n",
+        "WHERE t.delta_ida IS NOT NULL\n"
+      ]
+    },
+    {
+      "name": "risco",
+      "displayName": "Sinais e desfecho",
+      "queryLines": [
+        "SELECT CAST(n_sinais_risco AS STRING) AS sinais, prioridade, segmento, genero, tipo_instituicao,\n",
+        "       CASE WHEN desfecho_desfavoravel THEN 1.0 ELSE 0.0 END AS desfecho\n",
+        "FROM workspace.passos_gold.fato_aluno_ano\n",
+        "WHERE desfecho_desfavoravel IS NOT NULL AND n_sinais_risco IS NOT NULL\n"
+      ]
+    },
+    {
+      "name": "lista",
+      "displayName": "Lista de prioridade 2025",
+      "queryLines": [
+        "SELECT f.id_aluno, f.segmento, f.genero, f.tipo_instituicao, f.fase_nome, f.turma, v.sinais,\n",
+        "       v.n_sinais_risco, v.inde, v.ida, v.ieg, v.ipv\n",
+        "FROM workspace.passos_gold.vw_prioridade_2025 v JOIN workspace.passos_gold.fato_aluno_ano f ON f.id_aluno = v.id_aluno AND f.ano_pede = 2025\n",
+        "WHERE v.prioridade = 'Alta'\n",
+        "ORDER BY v.n_sinais_risco DESC, v.inde\n"
+      ]
+    },
+    {
+      "name": "associacao",
+      "displayName": "Associação com INDE e IPV",
+      "queryLines": [
+        "SELECT 'IPP' AS indicador, ROUND(CORR(inde, ipp), 2) AS com_inde, ROUND(CORR(ipv, ipp), 2) AS com_ipv FROM workspace.passos_gold.fato_aluno_ano WHERE em_escopo_indicadores AND ano_pede = 2025\n",
+        "UNION ALL\n",
+        "SELECT 'IDA' AS indicador, ROUND(CORR(inde, ida), 2) AS com_inde, ROUND(CORR(ipv, ida), 2) AS com_ipv FROM workspace.passos_gold.fato_aluno_ano WHERE em_escopo_indicadores AND ano_pede = 2025\n",
+        "UNION ALL\n",
+        "SELECT 'IEG' AS indicador, ROUND(CORR(inde, ieg), 2) AS com_inde, ROUND(CORR(ipv, ieg), 2) AS com_ipv FROM workspace.passos_gold.fato_aluno_ano WHERE em_escopo_indicadores AND ano_pede = 2025\n",
+        "UNION ALL\n",
+        "SELECT 'IPS' AS indicador, ROUND(CORR(inde, ips), 2) AS com_inde, ROUND(CORR(ipv, ips), 2) AS com_ipv FROM workspace.passos_gold.fato_aluno_ano WHERE em_escopo_indicadores AND ano_pede = 2025\n",
+        "UNION ALL\n",
+        "SELECT 'IAA' AS indicador, ROUND(CORR(inde, iaa), 2) AS com_inde, ROUND(CORR(ipv, iaa), 2) AS com_ipv FROM workspace.passos_gold.fato_aluno_ano WHERE em_escopo_indicadores AND ano_pede = 2025\n",
+        "UNION ALL\n",
+        "SELECT 'IAN' AS indicador, ROUND(CORR(inde, ian), 2) AS com_inde, ROUND(CORR(ipv, ian), 2) AS com_ipv FROM workspace.passos_gold.fato_aluno_ano WHERE em_escopo_indicadores AND ano_pede = 2025\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "visao_geral",
+      "displayName": "1. Visão executiva",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "texto01",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Passos Mágicos: como estão nossos alunos e onde agir\n",
+                "O INDE médio está estável, mas o **desempenho caiu dois anos seguidos nos Anos Iniciais**. Comece pelos alunos em **prioridade Alta** (página 4).\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro02",
+            "queries": [
+              {
+                "name": "filtro02_base",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "segmento_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro02_atual",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "segmento_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro02_transicao",
+                "query": {
+                  "datasetName": "transicao",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "segmento_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "segmento",
+                    "displayName": "Segmento",
+                    "queryName": "filtro02_base"
+                  },
+                  {
+                    "fieldName": "segmento",
+                    "displayName": "Segmento",
+                    "queryName": "filtro02_atual"
+                  },
+                  {
+                    "fieldName": "segmento",
+                    "displayName": "Segmento",
+                    "queryName": "filtro02_transicao"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Segmento"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro03",
+            "queries": [
+              {
+                "name": "filtro03_base",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "genero",
+                      "expression": "`genero`"
+                    },
+                    {
+                      "name": "genero_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro03_atual",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "genero",
+                      "expression": "`genero`"
+                    },
+                    {
+                      "name": "genero_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro03_transicao",
+                "query": {
+                  "datasetName": "transicao",
+                  "fields": [
+                    {
+                      "name": "genero",
+                      "expression": "`genero`"
+                    },
+                    {
+                      "name": "genero_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "genero",
+                    "displayName": "Gênero",
+                    "queryName": "filtro03_base"
+                  },
+                  {
+                    "fieldName": "genero",
+                    "displayName": "Gênero",
+                    "queryName": "filtro03_atual"
+                  },
+                  {
+                    "fieldName": "genero",
+                    "displayName": "Gênero",
+                    "queryName": "filtro03_transicao"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Gênero"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro04",
+            "queries": [
+              {
+                "name": "filtro04_base",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "tipo_instituicao",
+                      "expression": "`tipo_instituicao`"
+                    },
+                    {
+                      "name": "tipo_instituicao_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro04_atual",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "tipo_instituicao",
+                      "expression": "`tipo_instituicao`"
+                    },
+                    {
+                      "name": "tipo_instituicao_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro04_transicao",
+                "query": {
+                  "datasetName": "transicao",
+                  "fields": [
+                    {
+                      "name": "tipo_instituicao",
+                      "expression": "`tipo_instituicao`"
+                    },
+                    {
+                      "name": "tipo_instituicao_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "tipo_instituicao",
+                    "displayName": "Tipo de instituição",
+                    "queryName": "filtro04_base"
+                  },
+                  {
+                    "fieldName": "tipo_instituicao",
+                    "displayName": "Tipo de instituição",
+                    "queryName": "filtro04_atual"
+                  },
+                  {
+                    "fieldName": "tipo_instituicao",
+                    "displayName": "Tipo de instituição",
+                    "queryName": "filtro04_transicao"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tipo de instituição"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi05",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "count(id_aluno)",
+                      "expression": "COUNT(`id_aluno`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(id_aluno)",
+                  "displayName": "Alunos avaliados em 2025",
+                  "format": {
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Alunos avaliados em 2025"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi06",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "avg(inde)",
+                      "expression": "AVG(`inde`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(inde)",
+                  "displayName": "INDE médio 2025",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "INDE médio 2025"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi07",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "avg(ida)",
+                      "expression": "AVG(`ida`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(ida)",
+                  "displayName": "IDA médio 2025",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "IDA médio 2025"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi08",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "avg(ieg)",
+                      "expression": "AVG(`ieg`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(ieg)",
+                  "displayName": "IEG médio 2025",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "IEG médio 2025"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi09",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "avg(atraso)",
+                      "expression": "AVG(`atraso`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(atraso)",
+                  "displayName": "Em atraso em 2025 (oficial)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Em atraso em 2025 (oficial)"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi10",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "sum(qtd_alta)",
+                      "expression": "SUM(`qtd_alta`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(qtd_alta)",
+                  "displayName": "Alunos em prioridade Alta",
+                  "format": {
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Alunos em prioridade Alta"
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "graf11",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    },
+                    {
+                      "name": "avg(inde)",
+                      "expression": "AVG(`inde`)"
+                    },
+                    {
+                      "name": "avg(ieg)",
+                      "expression": "AVG(`ieg`)"
+                    },
+                    {
+                      "name": "avg(ida)",
+                      "expression": "AVG(`ida`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "ano",
+                  "displayName": "Ano",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "avg(inde)",
+                      "displayName": "INDE"
+                    },
+                    {
+                      "fieldName": "avg(ieg)",
+                      "displayName": "IEG (engajamento)"
+                    },
+                    {
+                      "fieldName": "avg(ida)",
+                      "displayName": "IDA (desempenho)"
+                    }
+                  ],
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "INDE estável, engajamento em alta e desempenho em queda"
+              },
+              "mark": {
+                "colors": [
+                  "#1F4E79",
+                  "#2A9D8F",
+                  "#C8553D"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf12",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    },
+                    {
+                      "name": "avg(quartzo)",
+                      "expression": "AVG(`quartzo`)"
+                    },
+                    {
+                      "name": "avg(agata)",
+                      "expression": "AVG(`agata`)"
+                    },
+                    {
+                      "name": "avg(ametista)",
+                      "expression": "AVG(`ametista`)"
+                    },
+                    {
+                      "name": "avg(topazio)",
+                      "expression": "AVG(`topazio`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "ano",
+                  "displayName": "Ano",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "avg(quartzo)",
+                      "displayName": "Quartzo"
+                    },
+                    {
+                      "fieldName": "avg(agata)",
+                      "displayName": "Ágata"
+                    },
+                    {
+                      "fieldName": "avg(ametista)",
+                      "displayName": "Ametista"
+                    },
+                    {
+                      "fieldName": "avg(topazio)",
+                      "displayName": "Topázio"
+                    }
+                  ],
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Distribuição das Pedras por ano"
+              },
+              "mark": {
+                "colors": [
+                  "#C8553D",
+                  "#E9A23B",
+                  "#6D597A",
+                  "#2A9D8F"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 6,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf13",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "transicao",
+                  "fields": [
+                    {
+                      "name": "periodo",
+                      "expression": "`periodo`"
+                    },
+                    {
+                      "name": "avg(subiu)",
+                      "expression": "AVG(`subiu`)"
+                    },
+                    {
+                      "name": "avg(caiu)",
+                      "expression": "AVG(`caiu`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "periodo",
+                  "displayName": "Período",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "avg(subiu)",
+                      "displayName": "Subiu de Pedra"
+                    },
+                    {
+                      "fieldName": "avg(caiu)",
+                      "displayName": "Caiu de Pedra"
+                    }
+                  ],
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mas, entre os mesmos alunos, mais caíram do que subiram de Pedra em 2025",
+                "showDescription": true,
+                "description": "Só alunos presentes nos dois anos. Neutraliza entradas e saídas."
+              },
+              "mark": {
+                "colors": [
+                  "#2A9D8F",
+                  "#C8553D"
+                ],
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "nivel_desempenho",
+      "displayName": "2. Nível e desempenho",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "texto14",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Nível (IAN) e desempenho (IDA)\n",
+                "A alta do atraso em 2025 vem da **mudança na régua de fases**. A queda do IDA nos Anos Iniciais é **consistente**.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro15",
+            "queries": [
+              {
+                "name": "filtro15_base",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "segmento_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro15_atual",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "segmento_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro15_transicao",
+                "query": {
+                  "datasetName": "transicao",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "segmento_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "segmento",
+                    "displayName": "Segmento",
+                    "queryName": "filtro15_base"
+                  },
+                  {
+                    "fieldName": "segmento",
+                    "displayName": "Segmento",
+                    "queryName": "filtro15_atual"
+                  },
+                  {
+                    "fieldName": "segmento",
+                    "displayName": "Segmento",
+                    "queryName": "filtro15_transicao"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Segmento"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro16",
+            "queries": [
+              {
+                "name": "filtro16_base",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "genero",
+                      "expression": "`genero`"
+                    },
+                    {
+                      "name": "genero_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro16_atual",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "genero",
+                      "expression": "`genero`"
+                    },
+                    {
+                      "name": "genero_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro16_transicao",
+                "query": {
+                  "datasetName": "transicao",
+                  "fields": [
+                    {
+                      "name": "genero",
+                      "expression": "`genero`"
+                    },
+                    {
+                      "name": "genero_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "genero",
+                    "displayName": "Gênero",
+                    "queryName": "filtro16_base"
+                  },
+                  {
+                    "fieldName": "genero",
+                    "displayName": "Gênero",
+                    "queryName": "filtro16_atual"
+                  },
+                  {
+                    "fieldName": "genero",
+                    "displayName": "Gênero",
+                    "queryName": "filtro16_transicao"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Gênero"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro17",
+            "queries": [
+              {
+                "name": "filtro17_base",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "tipo_instituicao",
+                      "expression": "`tipo_instituicao`"
+                    },
+                    {
+                      "name": "tipo_instituicao_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro17_atual",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "tipo_instituicao",
+                      "expression": "`tipo_instituicao`"
+                    },
+                    {
+                      "name": "tipo_instituicao_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro17_transicao",
+                "query": {
+                  "datasetName": "transicao",
+                  "fields": [
+                    {
+                      "name": "tipo_instituicao",
+                      "expression": "`tipo_instituicao`"
+                    },
+                    {
+                      "name": "tipo_instituicao_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "tipo_instituicao",
+                    "displayName": "Tipo de instituição",
+                    "queryName": "filtro17_base"
+                  },
+                  {
+                    "fieldName": "tipo_instituicao",
+                    "displayName": "Tipo de instituição",
+                    "queryName": "filtro17_atual"
+                  },
+                  {
+                    "fieldName": "tipo_instituicao",
+                    "displayName": "Tipo de instituição",
+                    "queryName": "filtro17_transicao"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tipo de instituição"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "graf18",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    },
+                    {
+                      "name": "avg(atraso)",
+                      "expression": "AVG(`atraso`)"
+                    },
+                    {
+                      "name": "avg(atraso_regua)",
+                      "expression": "AVG(`atraso_regua`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "ano",
+                  "displayName": "Ano",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "avg(atraso)",
+                      "displayName": "Oficial"
+                    },
+                    {
+                      "fieldName": "avg(atraso_regua)",
+                      "displayName": "Régua 2024 (estimativa)"
+                    }
+                  ],
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Alunos em atraso: régua oficial x régua única de 2024",
+                "showDescription": true,
+                "description": "Até 2024 uma fase cobria até 2 anos escolares; em 2025, só 1."
+              },
+              "mark": {
+                "colors": [
+                  "#C8553D",
+                  "#1F4E79"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf19",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    },
+                    {
+                      "name": "avg(severa)",
+                      "expression": "AVG(`severa`)"
+                    },
+                    {
+                      "name": "avg(moderada)",
+                      "expression": "AVG(`moderada`)"
+                    },
+                    {
+                      "name": "avg(em_fase)",
+                      "expression": "AVG(`em_fase`)"
+                    },
+                    {
+                      "name": "avg(adiantado)",
+                      "expression": "AVG(`adiantado`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "ano",
+                  "displayName": "Ano",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "avg(severa)",
+                      "displayName": "Severa"
+                    },
+                    {
+                      "fieldName": "avg(moderada)",
+                      "displayName": "Moderada"
+                    },
+                    {
+                      "fieldName": "avg(em_fase)",
+                      "displayName": "Em fase"
+                    },
+                    {
+                      "fieldName": "avg(adiantado)",
+                      "displayName": "Adiantado"
+                    }
+                  ],
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Níveis de defasagem por ano (oficial)"
+              },
+              "mark": {
+                "colors": [
+                  "#C8553D",
+                  "#E9A23B",
+                  "#8A94A6",
+                  "#2A9D8F"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf20",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    },
+                    {
+                      "name": "avg(ida)",
+                      "expression": "AVG(`ida`)"
+                    },
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "ano",
+                  "displayName": "Ano",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(ida)",
+                  "displayName": "IDA médio",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "segmento",
+                  "displayName": "Segmento",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "legend": {
+                    "position": "bottom"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "IDA médio por segmento"
+              },
+              "mark": {
+                "colors": [
+                  "#2A9D8F",
+                  "#C8553D",
+                  "#6D597A",
+                  "#1F4E79"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf21",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "transicao",
+                  "fields": [
+                    {
+                      "name": "periodo",
+                      "expression": "`periodo`"
+                    },
+                    {
+                      "name": "avg(delta_ida)",
+                      "expression": "AVG(`delta_ida`)"
+                    },
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "periodo",
+                  "displayName": "Período",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(delta_ida)",
+                  "displayName": "Variação do IDA",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "segmento",
+                  "displayName": "Segmento no ano inicial",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "legend": {
+                    "position": "bottom"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Variação do IDA dos mesmos alunos",
+                "showDescription": true,
+                "description": "Negativo = piorou. Ensino Médio tem poucos alunos: leia com cautela."
+              },
+              "mark": {
+                "colors": [
+                  "#2A9D8F",
+                  "#C8553D",
+                  "#6D597A",
+                  "#1F4E79"
+                ],
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 9,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf22",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "fase_nome",
+                      "expression": "`fase_nome`"
+                    },
+                    {
+                      "name": "avg(atraso)",
+                      "expression": "AVG(`atraso`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "fase_nome",
+                  "displayName": "Fase",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(atraso)",
+                  "displayName": "% em atraso",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Fases com mais alunos em atraso em 2025 (oficial)"
+              },
+              "mark": {
+                "colors": [
+                  "#E9A23B"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "engajamento_fatores",
+      "displayName": "3. Engajamento e fatores",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "texto23",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# O que anda junto com bons resultados\n",
+                "**Engajamento** é o sinal mais útil: acompanha o desempenho e antecede a saída. A autoavaliação diz pouco sobre a nota.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro24",
+            "queries": [
+              {
+                "name": "filtro24_base",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "segmento_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "segmento",
+                    "displayName": "Segmento",
+                    "queryName": "filtro24_base"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Segmento"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro25",
+            "queries": [
+              {
+                "name": "filtro25_base",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "genero",
+                      "expression": "`genero`"
+                    },
+                    {
+                      "name": "genero_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "genero",
+                    "displayName": "Gênero",
+                    "queryName": "filtro25_base"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Gênero"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro26",
+            "queries": [
+              {
+                "name": "filtro26_base",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "tipo_instituicao",
+                      "expression": "`tipo_instituicao`"
+                    },
+                    {
+                      "name": "tipo_instituicao_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "tipo_instituicao",
+                    "displayName": "Tipo de instituição",
+                    "queryName": "filtro26_base"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tipo de instituição"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro27",
+            "queries": [
+              {
+                "name": "filtro27_base",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    },
+                    {
+                      "name": "ano_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "ano",
+                    "displayName": "Ano",
+                    "queryName": "filtro27_base"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ano"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "graf28",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "faixa_ieg",
+                      "expression": "`faixa_ieg`"
+                    },
+                    {
+                      "name": "avg(ida)",
+                      "expression": "AVG(`ida`)"
+                    },
+                    {
+                      "name": "avg(ipv)",
+                      "expression": "AVG(`ipv`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "faixa_ieg",
+                  "displayName": "Faixa de IEG",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "avg(ida)",
+                      "displayName": "IDA médio"
+                    },
+                    {
+                      "fieldName": "avg(ipv)",
+                      "displayName": "IPV médio"
+                    }
+                  ],
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Quanto maior o engajamento, maior o IDA e o IPV"
+              },
+              "mark": {
+                "colors": [
+                  "#1F4E79",
+                  "#2A9D8F"
+                ],
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf29",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "faixa_ieg",
+                      "expression": "`faixa_ieg`"
+                    },
+                    {
+                      "name": "avg(permanece)",
+                      "expression": "AVG(`permanece`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "faixa_ieg",
+                  "displayName": "Faixa de IEG",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(permanece)",
+                  "displayName": "% que permanece no ano seguinte",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Engajamento baixo antecede a saída",
+                "showDescription": true,
+                "description": "Anos Iniciais e Finais, 2022 a 2024. Sem dados para 2025."
+              },
+              "mark": {
+                "colors": [
+                  "#2A9D8F"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf30",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "associacao",
+                  "fields": [
+                    {
+                      "name": "indicador",
+                      "expression": "`indicador`"
+                    },
+                    {
+                      "name": "max(com_inde)",
+                      "expression": "MAX(`com_inde`)"
+                    },
+                    {
+                      "name": "max(com_ipv)",
+                      "expression": "MAX(`com_ipv`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "indicador",
+                  "displayName": "Indicador",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "max(com_inde)",
+                      "displayName": "Com o INDE"
+                    },
+                    {
+                      "fieldName": "max(com_ipv)",
+                      "displayName": "Com o IPV"
+                    }
+                  ],
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Associação de cada indicador com INDE e IPV em 2025",
+                "showDescription": true,
+                "description": "Correlação de Pearson (0 a 1). Não reage aos filtros."
+              },
+              "mark": {
+                "colors": [
+                  "#1F4E79",
+                  "#E9A23B"
+                ],
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf31",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    },
+                    {
+                      "name": "avg(ve_bem_ida_baixo)",
+                      "expression": "AVG(`ve_bem_ida_baixo`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "ano",
+                  "displayName": "Ano",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(ve_bem_ida_baixo)",
+                  "displayName": "% dos alunos",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Alunos que se avaliam bem (IAA 8+) com IDA abaixo de 5",
+                "showDescription": true,
+                "description": "Exclui IAA = 0 (não resposta)."
+              },
+              "mark": {
+                "colors": [
+                  "#6D597A"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 10,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf32",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "ano",
+                      "expression": "`ano`"
+                    },
+                    {
+                      "name": "avg(ips_baixo)",
+                      "expression": "AVG(`ips_baixo`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "ano",
+                  "displayName": "Ano",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(ips_baixo)",
+                  "displayName": "% dos alunos",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Alunos com IPS abaixo de 5",
+                "showDescription": true,
+                "description": "O salto de 2023 sugere mudança de critério de avaliação."
+              },
+              "mark": {
+                "colors": [
+                  "#8A94A6"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "graf33",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "base",
+                  "fields": [
+                    {
+                      "name": "situacao_nivel",
+                      "expression": "`situacao_nivel`"
+                    },
+                    {
+                      "name": "avg(ipp)",
+                      "expression": "AVG(`ipp`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "situacao_nivel",
+                  "displayName": "Situação",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(ipp)",
+                  "displayName": "IPP médio",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "IPP médio por situação de nível (IAN)",
+                "showDescription": true,
+                "description": "Quanto maior o atraso, menor o IPP. Sem dados de IPP em 2022."
+              },
+              "mark": {
+                "colors": [
+                  "#E9A23B"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 16,
+            "width": 3,
+            "height": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "prioridade",
+      "displayName": "4. Quem acompanhar agora",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "texto34",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Prioridade de acompanhamento\n",
+                "Um ponto por sinal: **IEG < 8, IDA < 5, IPV < 6,5 e atraso de fase**. Alta = 3 ou 4 sinais. É uma triagem para orientar a conversa, não um diagnóstico.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro35",
+            "queries": [
+              {
+                "name": "filtro35_atual",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "segmento_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro35_risco",
+                "query": {
+                  "datasetName": "risco",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "segmento_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro35_lista",
+                "query": {
+                  "datasetName": "lista",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "segmento_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "segmento",
+                    "displayName": "Segmento",
+                    "queryName": "filtro35_atual"
+                  },
+                  {
+                    "fieldName": "segmento",
+                    "displayName": "Segmento",
+                    "queryName": "filtro35_risco"
+                  },
+                  {
+                    "fieldName": "segmento",
+                    "displayName": "Segmento",
+                    "queryName": "filtro35_lista"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Segmento"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro36",
+            "queries": [
+              {
+                "name": "filtro36_atual",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "genero",
+                      "expression": "`genero`"
+                    },
+                    {
+                      "name": "genero_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro36_risco",
+                "query": {
+                  "datasetName": "risco",
+                  "fields": [
+                    {
+                      "name": "genero",
+                      "expression": "`genero`"
+                    },
+                    {
+                      "name": "genero_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro36_lista",
+                "query": {
+                  "datasetName": "lista",
+                  "fields": [
+                    {
+                      "name": "genero",
+                      "expression": "`genero`"
+                    },
+                    {
+                      "name": "genero_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "genero",
+                    "displayName": "Gênero",
+                    "queryName": "filtro36_atual"
+                  },
+                  {
+                    "fieldName": "genero",
+                    "displayName": "Gênero",
+                    "queryName": "filtro36_risco"
+                  },
+                  {
+                    "fieldName": "genero",
+                    "displayName": "Gênero",
+                    "queryName": "filtro36_lista"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Gênero"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro37",
+            "queries": [
+              {
+                "name": "filtro37_atual",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "tipo_instituicao",
+                      "expression": "`tipo_instituicao`"
+                    },
+                    {
+                      "name": "tipo_instituicao_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro37_risco",
+                "query": {
+                  "datasetName": "risco",
+                  "fields": [
+                    {
+                      "name": "tipo_instituicao",
+                      "expression": "`tipo_instituicao`"
+                    },
+                    {
+                      "name": "tipo_instituicao_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filtro37_lista",
+                "query": {
+                  "datasetName": "lista",
+                  "fields": [
+                    {
+                      "name": "tipo_instituicao",
+                      "expression": "`tipo_instituicao`"
+                    },
+                    {
+                      "name": "tipo_instituicao_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "tipo_instituicao",
+                    "displayName": "Tipo de instituição",
+                    "queryName": "filtro37_atual"
+                  },
+                  {
+                    "fieldName": "tipo_instituicao",
+                    "displayName": "Tipo de instituição",
+                    "queryName": "filtro37_risco"
+                  },
+                  {
+                    "fieldName": "tipo_instituicao",
+                    "displayName": "Tipo de instituição",
+                    "queryName": "filtro37_lista"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tipo de instituição"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi38",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "sum(qtd_alta)",
+                      "expression": "SUM(`qtd_alta`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(qtd_alta)",
+                  "displayName": "Alunos em prioridade Alta",
+                  "format": {
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Alunos em prioridade Alta"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi39",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "avg(prioridade_alta)",
+                      "expression": "AVG(`prioridade_alta`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(prioridade_alta)",
+                  "displayName": "% dos alunos de 2025",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% dos alunos de 2025"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "graf40",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "risco",
+                  "fields": [
+                    {
+                      "name": "sinais",
+                      "expression": "`sinais`"
+                    },
+                    {
+                      "name": "avg(desfecho)",
+                      "expression": "AVG(`desfecho`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sinais",
+                  "displayName": "Número de sinais",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(desfecho)",
+                  "displayName": "% que saiu ou ficou em Quartzo",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Quanto mais sinais, pior o ano seguinte",
+                "showDescription": true,
+                "description": "Histórico 2022 a 2024, Anos Iniciais e Finais."
+              },
+              "mark": {
+                "colors": [
+                  "#C8553D"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 3,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "graf41",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atual",
+                  "fields": [
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "sum(qtd_alta)",
+                      "expression": "SUM(`qtd_alta`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(qtd_alta)",
+                  "displayName": "Alunos",
+                  "format": {
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "segmento",
+                  "displayName": "Segmento",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Prioridade Alta por segmento em 2025"
+              },
+              "mark": {
+                "colors": [
+                  "#C8553D"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "tab42",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "lista",
+                  "fields": [
+                    {
+                      "name": "id_aluno",
+                      "expression": "`id_aluno`"
+                    },
+                    {
+                      "name": "segmento",
+                      "expression": "`segmento`"
+                    },
+                    {
+                      "name": "fase_nome",
+                      "expression": "`fase_nome`"
+                    },
+                    {
+                      "name": "turma",
+                      "expression": "`turma`"
+                    },
+                    {
+                      "name": "sinais",
+                      "expression": "`sinais`"
+                    },
+                    {
+                      "name": "n_sinais_risco",
+                      "expression": "`n_sinais_risco`"
+                    },
+                    {
+                      "name": "inde",
+                      "expression": "`inde`"
+                    },
+                    {
+                      "name": "ida",
+                      "expression": "`ida`"
+                    },
+                    {
+                      "name": "ieg",
+                      "expression": "`ieg`"
+                    },
+                    {
+                      "name": "ipv",
+                      "expression": "`ipv`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "id_aluno",
+                    "title": "Aluno",
+                    "displayName": "Aluno",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 0,
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "segmento",
+                    "title": "Segmento",
+                    "displayName": "Segmento",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 1,
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "fase_nome",
+                    "title": "Fase",
+                    "displayName": "Fase",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 2,
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "turma",
+                    "title": "Turma",
+                    "displayName": "Turma",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 3,
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "sinais",
+                    "title": "Sinais",
+                    "displayName": "Sinais",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 4,
+                    "alignContent": "left"
+                  },
+                  {
+                    "fieldName": "n_sinais_risco",
+                    "title": "Nº de sinais",
+                    "displayName": "Nº de sinais",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 5,
+                    "alignContent": "right",
+                    "numberFormat": "0"
+                  },
+                  {
+                    "fieldName": "inde",
+                    "title": "INDE",
+                    "displayName": "INDE",
+                    "type": "decimal",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 6,
+                    "alignContent": "right",
+                    "numberFormat": "0.00"
+                  },
+                  {
+                    "fieldName": "ida",
+                    "title": "IDA",
+                    "displayName": "IDA",
+                    "type": "decimal",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 7,
+                    "alignContent": "right",
+                    "numberFormat": "0.00"
+                  },
+                  {
+                    "fieldName": "ieg",
+                    "title": "IEG",
+                    "displayName": "IEG",
+                    "type": "decimal",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 8,
+                    "alignContent": "right",
+                    "numberFormat": "0.00"
+                  },
+                  {
+                    "fieldName": "ipv",
+                    "title": "IPV",
+                    "displayName": "IPV",
+                    "type": "decimal",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 9,
+                    "alignContent": "right",
+                    "numberFormat": "0.00"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Lista de prioridade Alta em 2025",
+                "showDescription": true,
+                "description": "Códigos anonimizados. Uso restrito à equipe pedagógica."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 6,
+            "height": 9
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "genieSpace": {
+      "isEnabled": true,
+      "enablementMode": "ENABLED"
+    }
+  }
+}

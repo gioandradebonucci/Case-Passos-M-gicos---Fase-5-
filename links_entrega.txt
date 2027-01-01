@@ -1,0 +1,26 @@
+DATATHON PASSOS MÁGICOS - FASE 5 - POSTECH DATA ANALYTICS (FIAP)
+
+Grupo:
+
+1. Repositório GitHub:
+https://github.com/gioandradebonucci/case-passos-m-gicos---fase-5-
+
+2. Camada analítica no Databricks:
+https://github.com/gioandradebonucci/case-passos-m-gicos---fase-5-/tree/main/notebooks
+Evidências de qualidade: https://github.com/gioandradebonucci/case-passos-m-gicos---fase-5-/tree/main/docs/evidencias
+
+3. Dashboard executivo (AI/BI):
+[PENDENTE: colar o link mostrado por notebooks/executar_tudo]
+
+4. Genie configurado:
+[PENDENTE: colar o link mostrado por notebooks/executar_tudo]
+Contexto e perguntas: https://github.com/gioandradebonucci/case-passos-m-gicos---fase-5-/blob/main/docs/genie.md
+
+5. Validação do Genie:
+[PENDENTE: link de docs/evidencias/validacao_genie_rodada_1.md após a execução]
+
+6. Apresentação gerencial:
+https://github.com/gioandradebonucci/case-passos-m-gicos---fase-5-/blob/main/apresentacao/passos_magicos_apresentacao.pptx
+
+7. Vídeo demonstrativo:
+[PENDENTE: colar o link do vídeo]

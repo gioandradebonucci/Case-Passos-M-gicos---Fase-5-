@@ -1,0 +1,7 @@
+segmento_base,ano_base,ano_seguinte,alunos,variacao_ida,margem_95,leitura
+Anos Finais (6º ao 9º ano EF),2022,2023,167,0.11,0.21,dentro da oscilação
+Anos Finais (6º ao 9º ano EF),2023,2024,202,0.15,0.25,dentro da oscilação
+Anos Finais (6º ao 9º ano EF),2024,2025,293,0.21,0.19,mudança consistente
+Anos Iniciais (1º ao 5º ano EF),2022,2023,402,0.12,0.16,dentro da oscilação
+Anos Iniciais (1º ao 5º ano EF),2023,2024,465,-0.77,0.17,mudança consistente
+Anos Iniciais (1º ao 5º ano EF),2024,2025,428,-1.13,0.17,mudança consistente

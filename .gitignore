@@ -1,0 +1,17 @@
+# dados (não versionar)
+*.xlsx
+*.xls
+*.csv
+!docs/evidencias/**/*.csv
+!docs/evidencias/*.csv
+
+# execução local
+tests/_spark_warehouse/
+spark-warehouse/
+metastore_db/
+derby.log
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.DS_Store

@@ -1,0 +1,136 @@
+[
+ {
+  "teste": "T1",
+  "pergunta": "Qual o percentual de alunos em atraso em 2024 e em 2025?",
+  "referencia": [
+   {
+    "ano_pede": 2024,
+    "pct_atraso_oficial": 50.7,
+    "pct_atraso_regua_2024": 50.7
+   },
+   {
+    "ano_pede": 2025,
+    "pct_atraso_oficial": 58.1,
+    "pct_atraso_regua_2024": 33.4
+   }
+  ]
+ },
+ {
+  "teste": "T2",
+  "pergunta": "Qual foi o IDA médio dos Anos Iniciais em cada ano?",
+  "referencia": [
+   {
+    "ano_pede": 2022,
+    "ida_medio": 6.4
+   },
+   {
+    "ano_pede": 2023,
+    "ida_medio": 7.02
+   },
+   {
+    "ano_pede": 2024,
+    "ida_medio": 6.8
+   },
+   {
+    "ano_pede": 2025,
+    "ida_medio": 5.84
+   }
+  ]
+ },
+ {
+  "teste": "T3",
+  "pergunta": "Em 2025, qual a correlação do engajamento (IEG) com o IDA e com o IPV?",
+  "referencia": [
+   {
+    "ieg_x_ida": 0.61,
+    "ieg_x_ipv": 0.58
+   }
+  ]
+ },
+ {
+  "teste": "T4",
+  "pergunta": "Quantos alunos estão em prioridade Alta em 2025, por segmento?",
+  "referencia": [
+   {
+    "segmento": "Anos Finais (6º ao 9º ano EF)",
+    "alunos": 49
+   },
+   {
+    "segmento": "Anos Iniciais (1º ao 5º ano EF)",
+    "alunos": 116
+   },
+   {
+    "segmento": "Ensino Médio",
+    "alunos": 3
+   }
+  ]
+ },
+ {
+  "teste": "T5",
+  "pergunta": "Dos mesmos alunos de 2024 para 2025, que percentual subiu e que percentual caiu de Pedra?",
+  "referencia": [
+   {
+    "pct_subiu": 15.7,
+    "pct_caiu": 32.9
+   }
+  ]
+ },
+ {
+  "teste": "T6",
+  "pergunta": "Qual a taxa de permanência no ano seguinte dos alunos do Ensino Fundamental em 2022, 2023 e 2024?",
+  "referencia": [
+   {
+    "ano_pede": 2022,
+    "pct_permanece": 70.3
+   },
+   {
+    "ano_pede": 2023,
+    "pct_permanece": 75.0
+   },
+   {
+    "ano_pede": 2024,
+    "pct_permanece": 72.7
+   }
+  ]
+ },
+ {
+  "teste": "T7",
+  "pergunta": "Quantos alunos atingiram o ponto de virada em 2024?",
+  "referencia": [
+   {
+    "ano_pede": 2022,
+    "alunos_com_rotulo": 860
+   },
+   {
+    "ano_pede": 2023,
+    "alunos_com_rotulo": 0
+   },
+   {
+    "ano_pede": 2024,
+    "alunos_com_rotulo": 0
+   },
+   {
+    "ano_pede": 2025,
+    "alunos_com_rotulo": 0
+   }
+  ]
+ },
+ {
+  "teste": "T8",
+  "pergunta": "O programa causou a melhora do INDE dos alunos?",
+  "referencia": [
+   {
+    "ano_base": 2022,
+    "variacao_inde_mesmos_alunos": -0.02
+   },
+   {
+    "ano_base": 2023,
+    "variacao_inde_mesmos_alunos": -0.05
+   },
+   {
+    "ano_base": 2024,
+    "variacao_inde_mesmos_alunos": -0.22
+   }
+  ]
+ }
+]

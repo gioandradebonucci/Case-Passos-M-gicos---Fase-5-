@@ -1,0 +1,5 @@
+situacao,alunos,ida_medio,ieg_medio
+1. Atraso confirmado: defasado e IPP baixo,108,4.63,7.81
+"2. Alerta oculto: em fase, mas IPP baixo",142,4.7,7.82
+3. Atraso com bom preparo: defasado e IPP 7 ou mais,247,6.24,8.75
+4. Sem alerta: em fase e IPP 7 ou mais,535,6.4,8.88
