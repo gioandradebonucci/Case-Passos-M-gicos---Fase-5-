@@ -29,7 +29,7 @@ de 7,02 para 5,84 entre 2023 e 2025, em Matemática e em Português. Nos Anos Fi
 nível subiu ou não mudou (+0,82, +0,18 e +0,01). Parte disso é esperada, porque o conteúdo fica mais difícil. O que preocupa é a queda ter quadruplicado.
 Hipótese alternativa: as provas dos novos níveis ficaram mais exigentes. Os dados não separam as duas.
 
-Evidência: [`q2_ida_segmento`](evidencias/analises/q2_ida_segmento.csv), [`q2_ida_geral`](evidencias/analises/q2_ida_geral.csv), [`q2_mesmos_alunos`](evidencias/analises/q2_mesmos_alunos.csv), [`q2_avanco_de_nivel`](evidencias/analises/q2_avanco_de_nivel.csv)
+Evidência: [`q2_ida_segmento`](evidencias/analises/q2_ida_segmento.csv), [`q2_ida_geral`](evidencias/analises/q2_ida_geral.csv), [`q2_mesmos_alunos`](evidencias/analises/q2_mesmos_alunos.csv), [`q2_sensibilidade_ida_zero`](evidencias/analises/q2_sensibilidade_ida_zero.csv), [`q2_avanco_de_nivel`](evidencias/analises/q2_avanco_de_nivel.csv)
 
 ## Q3. Engajamento (IEG): como se relaciona com IDA e IPV?
 
@@ -49,9 +49,10 @@ Evidência: [`q3_faixas_ieg`](evidencias/analises/q3_faixas_ieg.csv), [`q3_corre
 **O que investigar.** Em 2025, **208 alunos (19,8%) se avaliam com 8 ou mais e têm IDA abaixo de 5**. O oposto é raro: 8 alunos têm IDA 7 ou mais
 e se avaliam abaixo de 7. Uma nota alta no IAA não deve tranquilizar a equipe; serve para abrir conversa com o aluno.
 
-**Cuidado.** IAA igual a 0 foi tratado como não resposta e saiu desta conta (em 2023 eram 190 alunos na base).
+**Cuidado.** IAA igual a 0 foi tratado como não resposta: fica nulo e sai da conta, mas o aluno continua na base. Em 2023 foram 186 alunos (20,0%), espalhados por todas as fases.
+Nos outros anos são poucos (39, 20 e 10), com IDA e engajamento bem menores que os demais: deixar de responder já é um sinal de atenção.
 
-Evidência: [`q4_coerencia`](evidencias/analises/q4_coerencia.csv)
+Evidência: [`q4_coerencia`](evidencias/analises/q4_coerencia.csv), [`q4_sem_resposta`](evidencias/analises/q4_sem_resposta.csv)
 
 ## Q5. Aspectos psicossociais (IPS): há padrões ligados a mudanças?
 
@@ -109,7 +110,7 @@ Prioridade **Alta** = 3 ou 4 sinais; **Média** = 2; **Baixa** = 0 ou 1.
 
 **Cuidado.** "Saiu da base" não informa o motivo (mudança, conclusão, desistência). A Casa Mágica 2025 fica fora porque não tem IPV.
 
-Evidência: [`q9_desfecho_por_sinais`](evidencias/analises/q9_desfecho_por_sinais.csv), [`q9_prioridade_por_ano`](evidencias/analises/q9_prioridade_por_ano.csv), [`q9_prioridade_2025`](evidencias/analises/q9_prioridade_2025.csv)
+Evidência: [`q9_desfecho_por_sinais`](evidencias/analises/q9_desfecho_por_sinais.csv), [`q9_prioridade_por_ano`](evidencias/analises/q9_prioridade_por_ano.csv), [`q9_sensibilidade_desfecho`](evidencias/analises/q9_sensibilidade_desfecho.csv), [`q9_prioridade_2025`](evidencias/analises/q9_prioridade_2025.csv)
 
 ## Q10. Efetividade: há evolução positiva de Quartzo a Topázio?
 
@@ -117,11 +118,14 @@ Evidência: [`q9_desfecho_por_sinais`](evidencias/analises/q9_desfecho_por_sinai
 não da evolução de cada aluno.
 
 **Evidência.** Os 321 alunos presentes nos quatro anos praticamente não mudaram de INDE (7,52 para 7,45). Neles, Topázio subiu de 27,7% para 37,4%, mas Quartzo também, de 4,4% para 13,7%: o grupo se polarizou.
-Entre 2024 e 2025, 32,9% caíram de Pedra e 15,7% subiram. Quem sai já tinha INDE menor (6,84 contra 7,58 em 2024), o que eleva a média de quem fica.
+**Ajuste de 2023.** O INDE oficial contou como zero a autoavaliação de quem não respondeu. Sem esse efeito, o INDE de 2023 sobe de 7,34 para 7,49, e a série de 2023 a 2025 passa de
+estável (7,34, 7,40 e 7,38) para levemente decrescente (7,49, 7,41 e 7,39). Quartzo em 2023 seria 4,1%, e não 7,7%. Os mesmos alunos sobem em 2022-23 (28,6% subiram e 16,7% caíram de Pedra) e recuam em 2023-24 (17,8% e 31,7%).
+
+**O recuo mais recente não depende do ajuste.** Entre 2024 e 2025, 32,9% caíram de Pedra e 15,7% subiram. Quem sai já tinha INDE menor (6,84 contra 7,58 em 2024), o que eleva a média de quem fica.
 
 **Por que não atribuir ao programa.** Não há grupo de comparação, a permanência não é aleatória, e a estrutura de fases e a métrica do INDE mudaram no período.
 
-Evidência: [`q10_pedras_por_ano`](evidencias/analises/q10_pedras_por_ano.csv), [`q10_movimento`](evidencias/analises/q10_movimento.csv), [`q10_painel_4_anos`](evidencias/analises/q10_painel_4_anos.csv), [`q10_quem_sai`](evidencias/analises/q10_quem_sai.csv)
+Evidência: [`q10_pedras_por_ano`](evidencias/analises/q10_pedras_por_ano.csv), [`q10_movimento`](evidencias/analises/q10_movimento.csv), [`q10_painel_4_anos`](evidencias/analises/q10_painel_4_anos.csv), [`q10_sensibilidade_autoavaliacao`](evidencias/analises/q10_sensibilidade_autoavaliacao.csv), [`q10_movimento_ajustado`](evidencias/analises/q10_movimento_ajustado.csv), [`q10_alternativas_de_tratamento`](evidencias/analises/q10_alternativas_de_tratamento.csv), [`q10_quem_sai`](evidencias/analises/q10_quem_sai.csv)
 
 ## Q11. Achados adicionais e oportunidades
 
@@ -147,8 +151,8 @@ Evidência: [`q11_permanencia_ieg`](evidencias/analises/q11_permanencia_ieg.csv)
 
 ## Regra x modelo preditivo (Q9)
 
-**Ficamos com a regra de 4 sinais.** No teste de 2024, com a mesma lista de 185 alunos, a regra acerta 78,4% e a regressão logística 79,5%.
-A diferença é de dois alunos. O modelo ordena um pouco melhor (AUC 0,802 contra 0,771), mas a regra mostra **por que** o aluno está na lista e **por onde começar**.
+**Ficamos com a regra de 4 sinais.** No teste de 2024, com a mesma lista de 185 alunos, a regra acerta 78,4% e a regressão logística 80,5%.
+A diferença é de quatro alunos. O modelo ordena um pouco melhor (AUC 0,802 contra 0,771), mas a regra mostra **por que** o aluno está na lista e **por onde começar**.
 Os dois métodos capturam perto de 40% dos casos: a lista orienta prioridade e não substitui o olhar da equipe.
 
 **Quando rever:** com os dados de 2026, repetir este notebook. Se o modelo abrir vantagem, vale trocar.

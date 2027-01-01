@@ -71,8 +71,8 @@ if os.environ.get("PASSOS_EVIDENCIAS"):
 
 # MAGIC %md
 # MAGIC ## Decisão
-# MAGIC **Ficamos com a regra de 4 sinais.** No teste de 2024, com a mesma lista de 185 alunos, a regra acerta 78,4% e a regressão logística 79,5%.
-# MAGIC A diferença é de dois alunos. O modelo ordena um pouco melhor (AUC 0,802 contra 0,771), mas a regra mostra **por que** o aluno está na lista e **por onde começar**.
+# MAGIC **Ficamos com a regra de 4 sinais.** No teste de 2024, com a mesma lista de 185 alunos, a regra acerta 78,4% e a regressão logística 80,5%.
+# MAGIC A diferença é de quatro alunos. O modelo ordena um pouco melhor (AUC 0,802 contra 0,771), mas a regra mostra **por que** o aluno está na lista e **por onde começar**.
 # MAGIC Os dois métodos capturam perto de 40% dos casos: a lista orienta prioridade e não substitui o olhar da equipe.
 # MAGIC
 # MAGIC **Quando rever:** com os dados de 2026, repetir este notebook. Se o modelo abrir vantagem, vale trocar.

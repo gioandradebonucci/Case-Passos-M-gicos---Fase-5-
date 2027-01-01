@@ -45,7 +45,7 @@ Planilha PEDE (xlsx)
    │ 01  bronze   cópia fiel das 4 abas, com rastreabilidade
    │ 02  silver   aluno por ano, padronizado; RA de 2025 religado ao histórico
    │ 03  gold     fatos, dimensões, métricas comentadas e views
-   │ 04  qualidade 35 checagens; interrompe se uma crítica falhar
+   │ 04  qualidade 36 checagens; interrompe se uma crítica falhar
    │ 05  respostas às 11 perguntas, em SQL
    │ 06  regra de prioridade x modelo preditivo
    ├─ 07  Genie (contexto, métricas, exemplos, perguntas sugeridas)

@@ -22,7 +22,7 @@ def num(cond, nulo=None):
 
 
 COLUNAS_BASE = f"""id_aluno, CAST(ano_pede AS STRING) AS ano, segmento, genero, tipo_instituicao, pedra, fase_num, fase_nome,
-       inde, ida, ieg, iaa, ips, ipp, ipv, nota_mat, nota_por, {FAIXA_IEG} AS faixa_ieg,
+       inde, inde_ajustado, ida, ieg, iaa, ips, ipp, ipv, nota_mat, nota_por, {FAIXA_IEG} AS faixa_ieg,
        CASE faixa_defasagem WHEN 'Severa' THEN '1. Severa' WHEN 'Moderada' THEN '2. Moderada' WHEN 'Em fase' THEN '3. Em fase'
             WHEN 'Adiantado' THEN '4. Adiantado' END AS situacao_nivel,
        {num("em_atraso")} AS atraso, {num("em_atraso_regua_2024")} AS atraso_regua,
@@ -33,15 +33,15 @@ COLUNAS_BASE = f"""id_aluno, CAST(ano_pede AS STRING) AS ano, segmento, genero, 
        {num("prioridade = 'Alta'", "prioridade IS NULL")} AS prioridade_alta,
        {num("prioridade = 'Alta'")} AS qtd_alta,
        {num("presente_ano_seguinte", "presente_ano_seguinte IS NULL OR segmento_ordem > 2 OR ieg IS NULL")} AS permanece,
-       {num("iaa >= 8 AND ida < 5", "iaa IS NULL OR iaa = 0")} AS ve_bem_ida_baixo,
+       {num("iaa >= 8 AND ida < 5", "iaa IS NULL")} AS ve_bem_ida_baixo,
        {num("ips < 5", "ips IS NULL")} AS ips_baixo"""
 
 DATASETS = {
     "base": ("Alunos por ano", f"SELECT {COLUNAS_BASE}\nFROM {GOLD}.fato_aluno_ano\nWHERE em_escopo_indicadores"),
     "atual": ("Alunos em 2025", f"SELECT {COLUNAS_BASE}\nFROM {GOLD}.fato_aluno_ano\nWHERE em_escopo_indicadores AND ano_pede = 2025"),
     "transicao": ("Mesmos alunos entre anos", f"""SELECT CONCAT(t.ano_base, ' para ', t.ano_seguinte) AS periodo, f.segmento, f.genero, f.tipo_instituicao,
-       t.delta_ida, t.delta_inde, {num("t.movimento_pedra = 'Subiu'", "t.movimento_pedra IS NULL")} AS subiu,
-       {num("t.movimento_pedra = 'Caiu'", "t.movimento_pedra IS NULL")} AS caiu
+       t.delta_ida, {num("t.movimento_pedra_ajustado = 'Subiu'", "t.movimento_pedra_ajustado IS NULL")} AS subiu,
+       {num("t.movimento_pedra_ajustado = 'Caiu'", "t.movimento_pedra_ajustado IS NULL")} AS caiu
 FROM {GOLD}.fato_transicao_anual t
 JOIN {GOLD}.fato_aluno_ano f ON f.id_aluno = t.id_aluno AND f.ano_pede = t.ano_base
 WHERE t.delta_ida IS NOT NULL"""),
@@ -99,7 +99,7 @@ def quadro(titulo, descricao=None):
 
 
 def texto(linhas, pos):
-    return {"widget": {"name": _id("texto"), "multilineTextboxSpec": {"lines": [l + "\n" for l in linhas]}},
+    return {"widget": {"name": _id("texto"), "multilineTextboxSpec": {"lines": "\n\n".join(linhas).splitlines(keepends=True)}},
             "position": dict(zip(("x", "y", "width", "height"), pos))}
 
 
@@ -136,9 +136,7 @@ def filtro(titulo, coluna, datasets, pos):
     consultas, campos = [], []
     for ds in datasets:
         qn = f"{nome}_{ds}"
-        consultas.append({"name": qn, "query": {"datasetName": ds, "fields": [
-            {"name": coluna, "expression": f"`{coluna}`"},
-            {"name": f"{coluna}_associativity", "expression": "COUNT_IF(`associative_filter_predicate_group`)"}],
+        consultas.append({"name": qn, "query": {"datasetName": ds, "fields": [{"name": coluna, "expression": f"`{coluna}`"}],
             "disaggregated": False}})
         campos.append({"fieldName": coluna, "displayName": titulo, "queryName": qn})
     return {"widget": {"name": nome, "queries": consultas, "spec": {
@@ -147,109 +145,108 @@ def filtro(titulo, coluna, datasets, pos):
 
 
 def filtros(datasets, y):
-    return [filtro("Segmento", "segmento", datasets, (0, y, 2, 1)), filtro("Gênero", "genero", datasets, (2, y, 2, 1)),
-            filtro("Tipo de instituição", "tipo_instituicao", datasets, (4, y, 2, 1))]
+    return [filtro("Segmento", "segmento", datasets, (0, y, 4, 2)), filtro("Gênero", "genero", datasets, (4, y, 4, 2)),
+            filtro("Tipo de instituição", "tipo_instituicao", datasets, (8, y, 4, 2))]
 
 
 def tabela(titulo, ds, colunas, pos, descricao=None):
-    cols = []
-    for i, (c, nome, tipo) in enumerate(colunas):
-        numero = tipo != "string"
-        cols.append({"fieldName": c, "title": nome, "displayName": nome, "type": tipo, "displayAs": "number" if numero else "string",
-                     "visible": True, "order": i, "alignContent": "right" if numero else "left",
-                     **({"numberFormat": "0.00" if tipo == "decimal" else "0"} if numero else {})})
+    cols = [{"fieldName": c, "displayName": nome, **({"format": DEC} if tipo == "decimal" else {})} for c, nome, tipo in colunas]
     return bloco(_id("tab"), ds, [c for c, _, _ in colunas], {
-        "version": 1, "widgetType": "table", "encodings": {"columns": cols}, "invisibleColumns": [], "allowHTMLByDefault": False,
-        "itemsPerPage": 25, "paginationSize": "default", "condensed": True, "withRowNumber": False,
-        "frame": quadro(titulo, descricao)}, pos, bruto=True)
+        "version": 2, "widgetType": "table", "encodings": {"columns": cols}, "frame": quadro(titulo, descricao)}, pos, bruto=True)
 
 
 def pagina(nome, titulo, itens):
-    return {"name": nome, "displayName": titulo, "pageType": "PAGE_TYPE_CANVAS", "layout": itens}
+    return {"name": nome, "displayName": titulo, "pageType": "PAGE_TYPE_CANVAS", "layoutVersion": "GRID_V1", "layout": itens}
 
 
 C = CORES
 PAGINAS = [
     pagina("visao_geral", "1. Visão executiva", [
         texto(["# Passos Mágicos: como estão nossos alunos e onde agir",
-               "O INDE médio está estável, mas o **desempenho caiu dois anos seguidos nos Anos Iniciais**. "
-               "Comece pelos alunos em **prioridade Alta** (página 4)."], (0, 0, 6, 2)),
+               "O INDE médio quase não muda, mas o **desempenho caiu dois anos seguidos nos Anos Iniciais**. "
+               "Comece pelos alunos em **prioridade Alta** (página 4)."], (0, 0, 12, 2)),
         *filtros(["base", "atual", "transicao"], 2),
-        kpi("Alunos avaliados em 2025", "atual", "COUNT:id_aluno", {"type": "number-plain"}, (0, 3, 1, 3)),
-        kpi("INDE médio 2025", "atual", "AVG:inde", DEC, (1, 3, 1, 3)),
-        kpi("IDA médio 2025", "atual", "AVG:ida", DEC, (2, 3, 1, 3)),
-        kpi("IEG médio 2025", "atual", "AVG:ieg", DEC, (3, 3, 1, 3)),
-        kpi("Em atraso em 2025 (oficial)", "atual", "AVG:atraso", PCT, (4, 3, 1, 3)),
-        kpi("Alunos em prioridade Alta", "atual", "SUM:qtd_alta", {"type": "number-plain"}, (5, 3, 1, 3)),
-        grafico("line", "INDE estável, engajamento em alta e desempenho em queda", "base", ("ano", "Ano"),
-                [("AVG:inde", "INDE"), ("AVG:ieg", "IEG (engajamento)"), ("AVG:ida", "IDA (desempenho)")], DEC,
-                (0, 6, 3, 6), [C["azul"], C["verde"], C["vermelho"]]),
+        kpi("Alunos avaliados em 2025", "atual", "COUNT:id_aluno", {"type": "number-plain"}, (0, 4, 2, 3)),
+        kpi("INDE médio 2025", "atual", "AVG:inde", DEC, (2, 4, 2, 3)),
+        kpi("IDA médio 2025", "atual", "AVG:ida", DEC, (4, 4, 2, 3)),
+        kpi("IEG médio 2025", "atual", "AVG:ieg", DEC, (6, 4, 2, 3)),
+        kpi("Em atraso em 2025 (oficial)", "atual", "AVG:atraso", PCT, (8, 4, 2, 3)),
+        kpi("Alunos em prioridade Alta", "atual", "SUM:qtd_alta", {"type": "number-plain"}, (10, 4, 2, 3)),
+        grafico("line", "INDE quase parado e desempenho em queda", "base", ("ano", "Ano"),
+                [("AVG:inde", "INDE oficial"), ("AVG:inde_ajustado", "INDE ajustado"), ("AVG:ieg", "IEG (engajamento)"), ("AVG:ida", "IDA (desempenho)")], DEC,
+                (0, 7, 6, 6), [C["azul"], C["cinza"], C["verde"], C["vermelho"]],
+                descricao="Ajustado: não conta como zero quem não respondeu à autoavaliação (20% em 2023)."),
         grafico("bar", "Distribuição das Pedras por ano", "base", ("ano", "Ano"),
                 [("AVG:quartzo", "Quartzo"), ("AVG:agata", "Ágata"), ("AVG:ametista", "Ametista"), ("AVG:topazio", "Topázio")], PCT,
-                (3, 6, 3, 6), CORES_PEDRA),
+                (6, 7, 6, 6), CORES_PEDRA),
         grafico("bar", "Mas, entre os mesmos alunos, mais caíram do que subiram de Pedra em 2025", "transicao", ("periodo", "Período"),
-                [("AVG:subiu", "Subiu de Pedra"), ("AVG:caiu", "Caiu de Pedra")], PCT, (0, 12, 6, 5), [C["verde"], C["vermelho"]],
-                descricao="Só alunos presentes nos dois anos. Neutraliza entradas e saídas.", lado_a_lado=True),
+                [("AVG:subiu", "Subiu de Pedra"), ("AVG:caiu", "Caiu de Pedra")], PCT, (0, 13, 12, 5), [C["verde"], C["vermelho"]],
+                descricao="Só alunos presentes nos dois anos, pela Pedra ajustada (sem o efeito de quem não respondeu à autoavaliação).", lado_a_lado=True),
     ]),
     pagina("nivel_desempenho", "2. Nível e desempenho", [
         texto(["# Nível (IAN) e desempenho (IDA)",
-               "A alta do atraso em 2025 vem da **mudança na régua de fases**. A queda do IDA nos Anos Iniciais é **consistente**."], (0, 0, 6, 2)),
+               "A alta do atraso em 2025 vem da **mudança na régua de fases**. A queda do IDA nos Anos Iniciais é **consistente**."], (0, 0, 12, 2)),
         *filtros(["base", "atual", "transicao"], 2),
         grafico("line", "Alunos em atraso: régua oficial x régua única de 2024", "base", ("ano", "Ano"),
-                [("AVG:atraso", "Oficial"), ("AVG:atraso_regua", "Régua 2024 (estimativa)")], PCT, (0, 3, 3, 6), [C["vermelho"], C["azul"]],
+                [("AVG:atraso", "Oficial"), ("AVG:atraso_regua", "Régua 2024 (estimativa)")], PCT, (0, 4, 6, 6), [C["vermelho"], C["azul"]],
                 descricao="Até 2024 uma fase cobria até 2 anos escolares; em 2025, só 1."),
         grafico("bar", "Níveis de defasagem por ano (oficial)", "base", ("ano", "Ano"),
                 [("AVG:severa", "Severa"), ("AVG:moderada", "Moderada"), ("AVG:em_fase", "Em fase"), ("AVG:adiantado", "Adiantado")], PCT,
-                (3, 3, 3, 6), [C["vermelho"], C["ambar"], C["cinza"], C["verde"]]),
-        grafico("line", "IDA médio por segmento", "base", ("ano", "Ano"), [("AVG:ida", "IDA médio")], DEC, (0, 9, 3, 6),
+                (6, 4, 6, 6), [C["vermelho"], C["ambar"], C["cinza"], C["verde"]]),
+        grafico("line", "IDA médio por segmento", "base", ("ano", "Ano"), [("AVG:ida", "IDA médio")], DEC, (0, 10, 6, 6),
                 [C["verde"], C["vermelho"], C["roxo"], C["azul"]], cor=("segmento", "Segmento"), rotulo=False),
         grafico("bar", "Variação do IDA dos mesmos alunos", "transicao", ("periodo", "Período"), [("AVG:delta_ida", "Variação do IDA")], DEC,
-                (3, 9, 3, 6), [C["verde"], C["vermelho"], C["roxo"], C["azul"]], cor=("segmento", "Segmento no ano inicial"), lado_a_lado=True,
+                (6, 10, 6, 6), [C["verde"], C["vermelho"], C["roxo"], C["azul"]], cor=("segmento", "Segmento no ano inicial"), lado_a_lado=True,
                 descricao="Negativo = piorou. Ensino Médio tem poucos alunos: leia com cautela."),
         grafico("bar", "Fases com mais alunos em atraso em 2025 (oficial)", "atual", ("fase_nome", "Fase"), [("AVG:atraso", "% em atraso")], PCT,
-                (0, 15, 6, 5), [C["ambar"]]),
+                (0, 16, 12, 5), [C["ambar"]]),
     ]),
     pagina("engajamento_fatores", "3. Engajamento e fatores", [
         texto(["# O que anda junto com bons resultados",
-               "**Engajamento** é o sinal mais útil: acompanha o desempenho e antecede a saída. A autoavaliação diz pouco sobre a nota."], (0, 0, 6, 2)),
+               "**Engajamento** é o sinal mais útil: acompanha o desempenho e antecede a saída. A autoavaliação diz pouco sobre a nota."], (0, 0, 12, 2)),
         *filtros(["base"], 2),
-        filtro("Ano", "ano", ["base"], (0, 3, 6, 1)),
+        filtro("Ano", "ano", ["base"], (0, 4, 12, 2)),
         grafico("bar", "Quanto maior o engajamento, maior o IDA e o IPV", "base", ("faixa_ieg", "Faixa de IEG"),
-                [("AVG:ida", "IDA médio"), ("AVG:ipv", "IPV médio")], DEC, (0, 4, 3, 6), [C["azul"], C["verde"]], lado_a_lado=True),
+                [("AVG:ida", "IDA médio"), ("AVG:ipv", "IPV médio")], DEC, (0, 6, 6, 6), [C["azul"], C["verde"]], lado_a_lado=True),
         grafico("bar", "Engajamento baixo antecede a saída", "base", ("faixa_ieg", "Faixa de IEG"),
-                [("AVG:permanece", "% que permanece no ano seguinte")], PCT, (3, 4, 3, 6), [C["verde"]],
+                [("AVG:permanece", "% que permanece no ano seguinte")], PCT, (6, 6, 6, 6), [C["verde"]],
                 descricao="Anos Iniciais e Finais, 2022 a 2024. Sem dados para 2025."),
         grafico("bar", "Associação de cada indicador com INDE e IPV em 2025", "associacao", ("indicador", "Indicador"),
-                [("MAX:com_inde", "Com o INDE"), ("MAX:com_ipv", "Com o IPV")], DEC, (0, 10, 3, 6), [C["azul"], C["ambar"]], lado_a_lado=True,
+                [("MAX:com_inde", "Com o INDE"), ("MAX:com_ipv", "Com o IPV")], DEC, (0, 12, 6, 6), [C["azul"], C["ambar"]], lado_a_lado=True,
                 descricao="Correlação de Pearson (0 a 1). Não reage aos filtros."),
         grafico("bar", "Alunos que se avaliam bem (IAA 8+) com IDA abaixo de 5", "base", ("ano", "Ano"),
-                [("AVG:ve_bem_ida_baixo", "% dos alunos")], PCT, (3, 10, 3, 6), [C["roxo"]], descricao="Exclui IAA = 0 (não resposta)."),
-        grafico("bar", "Alunos com IPS abaixo de 5", "base", ("ano", "Ano"), [("AVG:ips_baixo", "% dos alunos")], PCT, (0, 16, 3, 5), [C["cinza"]],
+                [("AVG:ve_bem_ida_baixo", "% dos alunos")], PCT, (6, 12, 6, 6), [C["roxo"]], descricao="Só quem respondeu à autoavaliação."),
+        grafico("bar", "Alunos com IPS abaixo de 5", "base", ("ano", "Ano"), [("AVG:ips_baixo", "% dos alunos")], PCT, (0, 18, 6, 5), [C["cinza"]],
                 descricao="O salto de 2023 sugere mudança de critério de avaliação."),
         grafico("bar", "IPP médio por situação de nível (IAN)", "base", ("situacao_nivel", "Situação"), [("AVG:ipp", "IPP médio")], DEC,
-                (3, 16, 3, 5), [C["ambar"]], descricao="Quanto maior o atraso, menor o IPP. Sem dados de IPP em 2022."),
+                (6, 18, 6, 5), [C["ambar"]], descricao="Quanto maior o atraso, menor o IPP. Sem dados de IPP em 2022."),
     ]),
     pagina("prioridade", "4. Quem acompanhar agora", [
         texto(["# Prioridade de acompanhamento",
                "Um ponto por sinal: **IEG < 8, IDA < 5, IPV < 6,5 e atraso de fase**. Alta = 3 ou 4 sinais. "
-               "É uma triagem para orientar a conversa, não um diagnóstico."], (0, 0, 6, 2)),
+               "É uma triagem para orientar a conversa, não um diagnóstico."], (0, 0, 12, 2)),
         *filtros(["atual", "risco", "lista"], 2),
-        kpi("Alunos em prioridade Alta", "atual", "SUM:qtd_alta", {"type": "number-plain"}, (0, 3, 2, 3)),
-        kpi("% dos alunos de 2025", "atual", "AVG:prioridade_alta", PCT, (0, 6, 2, 3)),
+        kpi("Alunos em prioridade Alta", "atual", "SUM:qtd_alta", {"type": "number-plain"}, (0, 4, 4, 3)),
+        kpi("% dos alunos de 2025", "atual", "AVG:prioridade_alta", PCT, (0, 7, 4, 3)),
         grafico("bar", "Quanto mais sinais, pior o ano seguinte", "risco", ("sinais", "Número de sinais"),
-                [("AVG:desfecho", "% que saiu ou ficou em Quartzo")], PCT, (2, 3, 4, 6), [C["vermelho"]],
+                [("AVG:desfecho", "% que saiu ou ficou em Quartzo")], PCT, (4, 4, 8, 6), [C["vermelho"]],
                 descricao="Histórico 2022 a 2024, Anos Iniciais e Finais."),
         grafico("bar", "Prioridade Alta por segmento em 2025", "atual", ("segmento", "Segmento"), [("SUM:qtd_alta", "Alunos")],
-                {"type": "number-plain"}, (0, 9, 6, 4), [C["vermelho"]], horizontal=True),
+                {"type": "number-plain"}, (0, 10, 12, 4), [C["vermelho"]], horizontal=True),
         tabela("Lista de prioridade Alta em 2025", "lista", [
             ("id_aluno", "Aluno", "string"), ("segmento", "Segmento", "string"), ("fase_nome", "Fase", "string"), ("turma", "Turma", "string"),
             ("sinais", "Sinais", "string"), ("n_sinais_risco", "Nº de sinais", "integer"), ("inde", "INDE", "decimal"), ("ida", "IDA", "decimal"),
-            ("ieg", "IEG", "decimal"), ("ipv", "IPV", "decimal")], (0, 13, 6, 9), "Códigos anonimizados. Uso restrito à equipe pedagógica."),
+            ("ieg", "IEG", "decimal"), ("ipv", "IPV", "decimal")], (0, 14, 12, 9), "Códigos anonimizados. Uso restrito à equipe pedagógica."),
     ]),
 ]
 
+TEMA = {
+    "canvasBackgroundColor": {"light": "#F5F7FA", "dark": "#16202B"}, "widgetBackgroundColor": {"light": "#FFFFFF", "dark": "#1E2B38"},
+    "widgetBorderColor": {"light": "#FFFFFF", "dark": "#1E2B38"}, "fontColor": {"light": "#1B2A3A", "dark": "#E8ECF0"},
+    "selectionColor": {"light": "#1F4E79", "dark": "#8ACAFF"}, "visualizationColors": list(CORES.values()), "widgetHeaderAlignment": "LEFT"}
+
 painel = {"datasets": [{"name": k, "displayName": n, "queryLines": [l + "\n" for l in q.split("\n")]} for k, (n, q) in DATASETS.items()],
-          "pages": PAGINAS, "uiSettings": {"genieSpace": {"isEnabled": True, "enablementMode": "ENABLED"}}}
+          "pages": PAGINAS, "uiSettings": {"theme": TEMA, "genieSpace": {"isEnabled": True, "enablementMode": "ENABLED"}}}
 
 if __name__ == "__main__":
     destino = RAIZ / "dashboard" / "passos_magicos.lvdash.json"

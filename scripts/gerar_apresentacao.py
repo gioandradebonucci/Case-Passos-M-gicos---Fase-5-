@@ -145,9 +145,9 @@ s.notes_slide.notes_text_frame.text = "Abertura: a pergunta não é só como est
 
 # 2. Resumo
 s = slide("O desempenho cai nos Anos Iniciais, e já sabemos por quem começar",
-          "Três mensagens: o INDE parece estável, mas esconde a queda de desempenho dos mais novos. Engajamento é o melhor sinal de alerta. Há uma lista de alunos para acompanhar já.")
+          "Três mensagens: o INDE quase não muda, mas esconde a queda de desempenho dos mais novos. Engajamento é o melhor sinal de alerta. Há uma lista de alunos para acompanhar já.")
 for i, (n, cor, tt, d) in enumerate([
-    (br(ult.inde_medio if "inde_medio" in ult else geral.inde_medio.iloc[-1], 2), NOITE, "INDE médio em 2025", "Estável desde 2023. A média esconde diferenças entre grupos."),
+    (br(ult.inde_medio if "inde_medio" in ult else geral.inde_medio.iloc[-1], 2), NOITE, "INDE médio em 2025", "Era 7,49 em 2023, sem o efeito de quem não respondeu à autoavaliação."),
     (br(q_ai[-1], 2).replace("-", "−"), CORAL, "ponto de IDA nos Anos Iniciais", "Variação dos mesmos alunos entre 2024 e 2025. É o segundo ano seguido de queda."),
     (f"{br(perm.pct_permanece.iloc[0], 0)}% x {br(perm.pct_permanece.iloc[-1], 0)}%", AMBAR, "permanência no ano seguinte", "Alunos com engajamento abaixo de 6, comparados aos de 9 ou mais."),
     (str(alta), VERDE, "alunos em prioridade Alta", "Três ou mais sinais de risco em 2025. A lista está no painel.")]):
@@ -168,9 +168,9 @@ for i, (a, b) in enumerate([("Planilha PEDE", "4 abas, 2022 a 2025"), ("Bronze",
         st = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(2.82 + i * 2.48), Inches(2.22), Inches(0.22), Inches(0.22)); st.fill.solid(); st.fill.fore_color.rgb = rgb(CINZA); st.line.fill.background()
 for i, (a, b, c) in enumerate([("O RA mudou em 2025", "O mesmo RA só coincidia em gênero em 49% dos casos.", "Religamos 751 alunos por nascimento, gênero e INDE. A Pedra de 2024 confere em 100%."),
                                ("A régua de fases mudou", "Em 2025 cada fase passou a valer um ano escolar; antes valia até dois.", "Criamos uma régua única para comparar os quatro anos."),
-                               ("O INDE foi reproduzido", "Os pesos foram confirmados nos dados de 2023 a 2025.", "3.047 registros recalculados, com diferença máxima de 0,015.")]):
+                               ("Não resposta valia zero", "Em 2023, 186 alunos não tinham autoavaliação, e o INDE somou zero.", "Mantivemos os alunos e calculamos um INDE ajustado: 7,49 em vez de 7,34.")]):
     caixa(s, 0.6 + i * 4.13, 3.35, 3.83, 2.35, [f"**{a}**", b, c], 15, fundo=CLARO, margem=0.22)
-caixa(s, 0.6, 6.0, 12.1, 0.6, "**4.092 registros**  ·  **35 checagens automáticas**: 22 regras aprovadas, 13 informativas e nenhuma falha", 16, NOITE)
+caixa(s, 0.6, 6.0, 12.1, 0.6, "**4.092 registros**  ·  **INDE reproduzido** em 3.047 deles  ·  **36 checagens**: 23 aprovadas, 13 informativas e nenhuma falha", 16, NOITE)
 
 # 4. Q1
 s = slide("O atraso caiu até 2024; a alta de 2025 vem da mudança de régua",
@@ -213,7 +213,7 @@ caixa(s, 0.6, 5.6, 12.13, 1.15, [f"**Entre {int(ieg.alunos.iloc[0])} registros c
 
 # 7. Q4-Q6
 s = slide("Autoavaliação, IPS e IPP mostram alunos que a nota sozinha esconde",
-          "Três perguntas do enunciado (Q4, Q5 e Q6) em um quadro: o que o indicador diz e o que fazer com ele.", "Fonte: PEDE 2022-2025 (Q4, Q5 e Q6). IAA igual a 0 tratado como não resposta.")
+          "Três perguntas do enunciado (Q4, Q5 e Q6) em um quadro: o que o indicador diz e o que fazer com ele.", "Fonte: PEDE 2022-2025 (Q4, Q5 e Q6). Quem não respondeu à autoavaliação fica fora do IAA.")
 cu = coer.iloc[-1]; oculto = quad.iloc[1]; conf = quad.iloc[0]; preparo = quad.iloc[2]
 for i, (n, tt, cor, pars) in enumerate([
     (str(int(cu.se_ve_bem_com_ida_baixo)), "se avaliam bem com IDA baixo", "6D597A", ["IAA de 8 ou mais e IDA abaixo de 5: 19,8% dos alunos de 2025.", "A correlação entre IAA e IDA é de só 0,12.", "**Ação:** usar o IAA alto para abrir conversa, não para tranquilizar."]),
@@ -253,11 +253,12 @@ caixa(s, 0.6, 5.8, 12.13, 0.95, [f"**E um modelo preditivo?** Com a mesma lista 
 # 10. Q10
 s = slide("Há mais alunos em Topázio, mas quem ficou os quatro anos não avançou no INDE",
           "A melhora do retrato vem em boa parte da composição: quem sai já tinha INDE menor. Sem grupo de comparação, não atribuímos a mudança ao programa.",
-          "Fonte: PEDE 2022-2025 (Q10).")
+          "Fonte: PEDE 2022-2025 (Q10). Pedra e INDE oficiais. Ajustado: sem contar como zero a autoavaliação não respondida.")
 grafico(s, PIL, ANOS, [("Quartzo", pedras.quartzo), ("Ágata", pedras.agata), ("Ametista", pedras.ametista), ("Topázio", pedras.topazio)], [CORAL, "A86A0B", "6D597A", "1F7A6F"], 0.6, 1.65, 6.0, 4.0,
         "Todos os alunos: % em cada Pedra", "0", 0, 100, gap=45)
+sens = dados("q10_sensibilidade_autoavaliacao")
 pa, pz = painel.iloc[0], painel.iloc[-1]
-caixa(s, 7.0, 1.65, 5.73, 2.1, [f"**Os mesmos {int(pa.alunos)} alunos, de 2022 a 2025**", f"INDE: {br(pa.inde_medio, 2)} para {br(pz.inde_medio, 2)}", f"Topázio: {br(pa.pct_topazio)}% para {br(pz.pct_topazio)}%", f"Quartzo: {br(pa.pct_quartzo)}% para {br(pz.pct_quartzo)}%"], 16, fundo=CLARO, margem=0.25)
+caixa(s, 7.0, 1.65, 5.73, 2.1, [f"**Os mesmos {int(pa.alunos)} alunos, de 2022 a 2025**", f"INDE: {br(pa.inde_medio, 2)} para {br(pz.inde_medio, 2)} (pico de {br(sens.painel_inde_ajustado.iloc[1], 2)} em 2023, ajustado)", f"Topázio: {br(pa.pct_topazio)}% para {br(pz.pct_topazio)}%", f"Quartzo: {br(pa.pct_quartzo)}% para {br(pz.pct_quartzo)}%"], 16, fundo=CLARO, margem=0.25)
 mv = mov.iloc[-1]
 caixa(s, 7.0, 3.95, 5.73, 1.7, [f"**Em 2025, mais quedas do que avanços:** {br(mv.pct_caiu)}% caíram de Pedra e {br(mv.pct_subiu)}% subiram.", "**Quem sai já ia pior:** INDE de 6,84, contra 7,58 de quem ficou (2024)."], 16)
 caixa(s, 0.6, 5.85, 12.13, 0.9, "**Por que não dizemos que foi o programa:** não há grupo de comparação, a saída não é aleatória, e as fases e o INDE mudaram de regra em 2025.", 15, fundo=CLARO, ancora=MSO_ANCHOR.MIDDLE, margem=0.25)

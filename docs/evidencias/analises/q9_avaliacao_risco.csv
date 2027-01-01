@@ -4,4 +4,4 @@ ano_base,metodo,alunos,pct_desfecho_medio,auc,alunos_priorizados,pct_acerto_entr
 2023,Regressão logística,886,33.4,0.723,71,81.7,19.6
 2024,Regra de 4 sinais,992,37.4,0.771,185,78.4,39.1
 2024,INDE baixo (sozinho),992,37.4,0.792,185,78.4,39.1
-2024,Regressão logística,992,37.4,0.802,185,79.5,39.6
+2024,Regressão logística,992,37.4,0.802,185,80.5,40.2

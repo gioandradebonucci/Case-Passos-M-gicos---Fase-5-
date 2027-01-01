@@ -60,13 +60,16 @@ fora = valor(f"""SELECT COUNT(*) FROM {FATO} WHERE
     EXISTS(array(inde, ida, ieg, iaa, ips, ipp, ipv, itp, oe), x -> x < 0 OR x > 10.05)""")
 check("C05", "critica", "Indicadores dentro de 0 a 10 (tolerância de 0,05 acima de 10)", FATO, fora, fora == 0,
       "0 valores fora da escala")
-acima10 = spark.sql(f"""SELECT ano_pede, SUM(CASE WHEN iaa > 10 THEN 1 ELSE 0 END) iaa,
-                               SUM(CASE WHEN ipv > 10 THEN 1 ELSE 0 END) ipv,
-                               SUM(CASE WHEN exists(array(inde, ida, ieg, ips, ipp, itp, oe), x -> x > 10) THEN 1 ELSE 0 END) outros
-                        FROM {FATO} GROUP BY 1 HAVING iaa + ipv + outros > 0 ORDER BY 1""").collect()
-check("I00", "informativa", "Valores ligeiramente acima de 10 na origem (IAA 2024 = 10,002; IPV 2023 = 10,01)", FATO,
-      "; ".join(f"{r['ano_pede']}: IAA {r['iaa']}, IPV {r['ipv']}, outros {r['outros']}" for r in acima10) or "nenhum",
-      True, "mantidos como na origem")
+tratados = valor(f"""SELECT COUNT(*) FROM {FATO} WHERE iaa = 0 OR iaa > 10 OR ipv > 10
+    OR (iaa_sem_resposta AND (iaa IS NOT NULL OR iaa_original <> 0)) OR (iaa IS NULL AND iaa_original > 0)""")
+tratados += abs(valor(f"SELECT COUNT(ipv) FROM {FATO} WHERE ano_pede = 2023")
+                - valor(f"SELECT COUNT(try_cast(ipv AS DOUBLE)) FROM {tabela(SCHEMA_BRONZE, 'pede_2023')}"))
+check("C18", "critica", "IAA = 0 virou nulo com o original guardado; IAA e IPV limitados a 10", FATO, tratados, tratados == 0, "0 exceções")
+acima10 = spark.sql(f"""SELECT SUM(CASE WHEN iaa_original > 10 THEN 1 ELSE 0 END) iaa,
+       (SELECT COUNT(*) FROM {tabela(SCHEMA_BRONZE, 'pede_2023')} WHERE try_cast(ipv AS DOUBLE) > 10) ipv
+       FROM {FATO} WHERE ano_pede = 2024""").collect()[0]
+check("I00", "informativa", "Notas acima de 10 na origem, por arredondamento, limitadas a 10", FATO,
+      f"IAA 2024: {acima10['iaa']}; IPV 2023: {acima10['ipv']}", True, "efeito nas médias menor que 0,001")
 ian_dom = valor(f"SELECT COUNT(*) FROM {FATO} WHERE ian IS NOT NULL AND ian NOT IN (2.5, 5, 10)")
 check("C06", "critica", "IAN só assume 2,5 / 5 / 10", FATO, ian_dom, ian_dom == 0, "0 valores fora do domínio")
 gen = valor(f"SELECT COUNT(*) FROM {FATO} WHERE genero IS NULL")
@@ -135,8 +138,11 @@ fora_escopo = spark.sql(f"""SELECT ano_pede, COUNT(*) n FROM {FATO} WHERE NOT em
                             GROUP BY 1 ORDER BY 1""").collect()
 check("I02", "informativa", "Linhas fora do escopo de indicadores (sem INDE ou Universitários/Formados)", FATO,
       "; ".join(f"{r['ano_pede']}: {r['n']}" for r in fora_escopo), True, "contexto")
-iaa0 = valor(f"SELECT COUNT(*) FROM {FATO} WHERE ano_pede = 2023 AND iaa = 0")
-check("I03", "informativa", "Alunos com IAA = 0 em 2023 (possível não resposta)", FATO, iaa0, True, "contexto")
+sem_iaa = spark.sql(f"""SELECT ano_pede, SUM(CASE WHEN iaa_sem_resposta THEN 1 ELSE 0 END) n,
+       ROUND(AVG(inde), 2) oficial, ROUND(AVG(inde_ajustado), 2) ajustado
+       FROM {FATO} WHERE em_escopo_indicadores GROUP BY 1 ORDER BY 1""").collect()
+check("I03", "informativa", "Alunos em escopo sem autoavaliação (IAA = 0 na planilha) e efeito no INDE médio", FATO,
+      "; ".join(f"{r['ano_pede']}: {r['n']} (INDE {r['oficial']} -> {r['ajustado']})" for r in sem_iaa), True, "contexto")
 n_trans = spark.sql(f"SELECT ano_base, COUNT(*) n FROM {TRANS} GROUP BY 1 ORDER BY 1").collect()
 check("I04", "informativa", "Pares de anos consecutivos para análise longitudinal", TRANS,
       "; ".join(f"{r['ano_base']}->{r['ano_base'] + 1}: {r['n']}" for r in n_trans), True, "contexto")

@@ -5,7 +5,7 @@
       "displayName": "Alunos por ano",
       "queryLines": [
         "SELECT id_aluno, CAST(ano_pede AS STRING) AS ano, segmento, genero, tipo_instituicao, pedra, fase_num, fase_nome,\n",
-        "       inde, ida, ieg, iaa, ips, ipp, ipv, nota_mat, nota_por, CASE WHEN ieg < 6 THEN '1. abaixo de 6' WHEN ieg < 8 THEN '2. 6 a 8' WHEN ieg < 9 THEN '3. 8 a 9' WHEN ieg >= 9 THEN '4. 9 ou mais' END AS faixa_ieg,\n",
+        "       inde, inde_ajustado, ida, ieg, iaa, ips, ipp, ipv, nota_mat, nota_por, CASE WHEN ieg < 6 THEN '1. abaixo de 6' WHEN ieg < 8 THEN '2. 6 a 8' WHEN ieg < 9 THEN '3. 8 a 9' WHEN ieg >= 9 THEN '4. 9 ou mais' END AS faixa_ieg,\n",
         "       CASE faixa_defasagem WHEN 'Severa' THEN '1. Severa' WHEN 'Moderada' THEN '2. Moderada' WHEN 'Em fase' THEN '3. Em fase'\n",
         "            WHEN 'Adiantado' THEN '4. Adiantado' END AS situacao_nivel,\n",
         "       CASE WHEN em_atraso THEN 1.0 ELSE 0.0 END AS atraso, CASE WHEN em_atraso_regua_2024 THEN 1.0 ELSE 0.0 END AS atraso_regua,\n",
@@ -16,7 +16,7 @@
         "       CASE WHEN prioridade IS NULL THEN NULL WHEN prioridade = 'Alta' THEN 1.0 ELSE 0.0 END AS prioridade_alta,\n",
         "       CASE WHEN prioridade = 'Alta' THEN 1.0 ELSE 0.0 END AS qtd_alta,\n",
         "       CASE WHEN presente_ano_seguinte IS NULL OR segmento_ordem > 2 OR ieg IS NULL THEN NULL WHEN presente_ano_seguinte THEN 1.0 ELSE 0.0 END AS permanece,\n",
-        "       CASE WHEN iaa IS NULL OR iaa = 0 THEN NULL WHEN iaa >= 8 AND ida < 5 THEN 1.0 ELSE 0.0 END AS ve_bem_ida_baixo,\n",
+        "       CASE WHEN iaa IS NULL THEN NULL WHEN iaa >= 8 AND ida < 5 THEN 1.0 ELSE 0.0 END AS ve_bem_ida_baixo,\n",
         "       CASE WHEN ips IS NULL THEN NULL WHEN ips < 5 THEN 1.0 ELSE 0.0 END AS ips_baixo\n",
         "FROM workspace.passos_gold.fato_aluno_ano\n",
         "WHERE em_escopo_indicadores\n"
@@ -27,7 +27,7 @@
       "displayName": "Alunos em 2025",
       "queryLines": [
         "SELECT id_aluno, CAST(ano_pede AS STRING) AS ano, segmento, genero, tipo_instituicao, pedra, fase_num, fase_nome,\n",
-        "       inde, ida, ieg, iaa, ips, ipp, ipv, nota_mat, nota_por, CASE WHEN ieg < 6 THEN '1. abaixo de 6' WHEN ieg < 8 THEN '2. 6 a 8' WHEN ieg < 9 THEN '3. 8 a 9' WHEN ieg >= 9 THEN '4. 9 ou mais' END AS faixa_ieg,\n",
+        "       inde, inde_ajustado, ida, ieg, iaa, ips, ipp, ipv, nota_mat, nota_por, CASE WHEN ieg < 6 THEN '1. abaixo de 6' WHEN ieg < 8 THEN '2. 6 a 8' WHEN ieg < 9 THEN '3. 8 a 9' WHEN ieg >= 9 THEN '4. 9 ou mais' END AS faixa_ieg,\n",
         "       CASE faixa_defasagem WHEN 'Severa' THEN '1. Severa' WHEN 'Moderada' THEN '2. Moderada' WHEN 'Em fase' THEN '3. Em fase'\n",
         "            WHEN 'Adiantado' THEN '4. Adiantado' END AS situacao_nivel,\n",
         "       CASE WHEN em_atraso THEN 1.0 ELSE 0.0 END AS atraso, CASE WHEN em_atraso_regua_2024 THEN 1.0 ELSE 0.0 END AS atraso_regua,\n",
@@ -38,7 +38,7 @@
         "       CASE WHEN prioridade IS NULL THEN NULL WHEN prioridade = 'Alta' THEN 1.0 ELSE 0.0 END AS prioridade_alta,\n",
         "       CASE WHEN prioridade = 'Alta' THEN 1.0 ELSE 0.0 END AS qtd_alta,\n",
         "       CASE WHEN presente_ano_seguinte IS NULL OR segmento_ordem > 2 OR ieg IS NULL THEN NULL WHEN presente_ano_seguinte THEN 1.0 ELSE 0.0 END AS permanece,\n",
-        "       CASE WHEN iaa IS NULL OR iaa = 0 THEN NULL WHEN iaa >= 8 AND ida < 5 THEN 1.0 ELSE 0.0 END AS ve_bem_ida_baixo,\n",
+        "       CASE WHEN iaa IS NULL THEN NULL WHEN iaa >= 8 AND ida < 5 THEN 1.0 ELSE 0.0 END AS ve_bem_ida_baixo,\n",
         "       CASE WHEN ips IS NULL THEN NULL WHEN ips < 5 THEN 1.0 ELSE 0.0 END AS ips_baixo\n",
         "FROM workspace.passos_gold.fato_aluno_ano\n",
         "WHERE em_escopo_indicadores AND ano_pede = 2025\n"
@@ -49,8 +49,8 @@
       "displayName": "Mesmos alunos entre anos",
       "queryLines": [
         "SELECT CONCAT(t.ano_base, ' para ', t.ano_seguinte) AS periodo, f.segmento, f.genero, f.tipo_instituicao,\n",
-        "       t.delta_ida, t.delta_inde, CASE WHEN t.movimento_pedra IS NULL THEN NULL WHEN t.movimento_pedra = 'Subiu' THEN 1.0 ELSE 0.0 END AS subiu,\n",
-        "       CASE WHEN t.movimento_pedra IS NULL THEN NULL WHEN t.movimento_pedra = 'Caiu' THEN 1.0 ELSE 0.0 END AS caiu\n",
+        "       t.delta_ida, CASE WHEN t.movimento_pedra_ajustado IS NULL THEN NULL WHEN t.movimento_pedra_ajustado = 'Subiu' THEN 1.0 ELSE 0.0 END AS subiu,\n",
+        "       CASE WHEN t.movimento_pedra_ajustado IS NULL THEN NULL WHEN t.movimento_pedra_ajustado = 'Caiu' THEN 1.0 ELSE 0.0 END AS caiu\n",
         "FROM workspace.passos_gold.fato_transicao_anual t\n",
         "JOIN workspace.passos_gold.fato_aluno_ano f ON f.id_aluno = t.id_aluno AND f.ano_pede = t.ano_base\n",
         "WHERE t.delta_ida IS NOT NULL\n"
@@ -100,6 +100,7 @@
       "name": "visao_geral",
       "displayName": "1. Visão executiva",
       "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
       "layout": [
         {
           "widget": {
@@ -107,14 +108,15 @@
             "multilineTextboxSpec": {
               "lines": [
                 "# Passos Mágicos: como estão nossos alunos e onde agir\n",
-                "O INDE médio está estável, mas o **desempenho caiu dois anos seguidos nos Anos Iniciais**. Comece pelos alunos em **prioridade Alta** (página 4).\n"
+                "\n",
+                "O INDE médio quase não muda, mas o **desempenho caiu dois anos seguidos nos Anos Iniciais**. Comece pelos alunos em **prioridade Alta** (página 4)."
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 6,
+            "width": 12,
             "height": 2
           }
         },
@@ -130,10 +132,6 @@
                     {
                       "name": "segmento",
                       "expression": "`segmento`"
-                    },
-                    {
-                      "name": "segmento_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -147,10 +145,6 @@
                     {
                       "name": "segmento",
                       "expression": "`segmento`"
-                    },
-                    {
-                      "name": "segmento_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -164,10 +158,6 @@
                     {
                       "name": "segmento",
                       "expression": "`segmento`"
-                    },
-                    {
-                      "name": "segmento_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -205,8 +195,8 @@
           "position": {
             "x": 0,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -221,10 +211,6 @@
                     {
                       "name": "genero",
                       "expression": "`genero`"
-                    },
-                    {
-                      "name": "genero_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -238,10 +224,6 @@
                     {
                       "name": "genero",
                       "expression": "`genero`"
-                    },
-                    {
-                      "name": "genero_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -255,10 +237,6 @@
                     {
                       "name": "genero",
                       "expression": "`genero`"
-                    },
-                    {
-                      "name": "genero_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -294,10 +272,10 @@
             }
           },
           "position": {
-            "x": 2,
+            "x": 4,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -312,10 +290,6 @@
                     {
                       "name": "tipo_instituicao",
                       "expression": "`tipo_instituicao`"
-                    },
-                    {
-                      "name": "tipo_instituicao_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -329,10 +303,6 @@
                     {
                       "name": "tipo_instituicao",
                       "expression": "`tipo_instituicao`"
-                    },
-                    {
-                      "name": "tipo_instituicao_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -346,10 +316,6 @@
                     {
                       "name": "tipo_instituicao",
                       "expression": "`tipo_instituicao`"
-                    },
-                    {
-                      "name": "tipo_instituicao_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -385,10 +351,10 @@
             }
           },
           "position": {
-            "x": 4,
+            "x": 8,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -429,8 +395,8 @@
           },
           "position": {
             "x": 0,
-            "y": 3,
-            "width": 1,
+            "y": 4,
+            "width": 2,
             "height": 3
           }
         },
@@ -475,9 +441,9 @@
             }
           },
           "position": {
-            "x": 1,
-            "y": 3,
-            "width": 1,
+            "x": 2,
+            "y": 4,
+            "width": 2,
             "height": 3
           }
         },
@@ -522,9 +488,9 @@
             }
           },
           "position": {
-            "x": 2,
-            "y": 3,
-            "width": 1,
+            "x": 4,
+            "y": 4,
+            "width": 2,
             "height": 3
           }
         },
@@ -569,9 +535,9 @@
             }
           },
           "position": {
-            "x": 3,
-            "y": 3,
-            "width": 1,
+            "x": 6,
+            "y": 4,
+            "width": 2,
             "height": 3
           }
         },
@@ -616,9 +582,9 @@
             }
           },
           "position": {
-            "x": 4,
-            "y": 3,
-            "width": 1,
+            "x": 8,
+            "y": 4,
+            "width": 2,
             "height": 3
           }
         },
@@ -659,9 +625,9 @@
             }
           },
           "position": {
-            "x": 5,
-            "y": 3,
-            "width": 1,
+            "x": 10,
+            "y": 4,
+            "width": 2,
             "height": 3
           }
         },
@@ -681,6 +647,10 @@
                     {
                       "name": "avg(inde)",
                       "expression": "AVG(`inde`)"
+                    },
+                    {
+                      "name": "avg(inde_ajustado)",
+                      "expression": "AVG(`inde_ajustado`)"
                     },
                     {
                       "name": "avg(ieg)",
@@ -710,7 +680,11 @@
                   "fields": [
                     {
                       "fieldName": "avg(inde)",
-                      "displayName": "INDE"
+                      "displayName": "INDE oficial"
+                    },
+                    {
+                      "fieldName": "avg(inde_ajustado)",
+                      "displayName": "INDE ajustado"
                     },
                     {
                       "fieldName": "avg(ieg)",
@@ -738,11 +712,14 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "INDE estável, engajamento em alta e desempenho em queda"
+                "title": "INDE quase parado e desempenho em queda",
+                "showDescription": true,
+                "description": "Ajustado: não conta como zero quem não respondeu à autoavaliação (20% em 2023)."
               },
               "mark": {
                 "colors": [
                   "#1F4E79",
+                  "#8A94A6",
                   "#2A9D8F",
                   "#C8553D"
                 ]
@@ -751,8 +728,8 @@
           },
           "position": {
             "x": 0,
-            "y": 6,
-            "width": 3,
+            "y": 7,
+            "width": 6,
             "height": 6
           }
         },
@@ -850,9 +827,9 @@
             }
           },
           "position": {
-            "x": 3,
-            "y": 6,
-            "width": 3,
+            "x": 6,
+            "y": 7,
+            "width": 6,
             "height": 6
           }
         },
@@ -923,7 +900,7 @@
                 "showTitle": true,
                 "title": "Mas, entre os mesmos alunos, mais caíram do que subiram de Pedra em 2025",
                 "showDescription": true,
-                "description": "Só alunos presentes nos dois anos. Neutraliza entradas e saídas."
+                "description": "Só alunos presentes nos dois anos, pela Pedra ajustada (sem o efeito de quem não respondeu à autoavaliação)."
               },
               "mark": {
                 "colors": [
@@ -936,8 +913,8 @@
           },
           "position": {
             "x": 0,
-            "y": 12,
-            "width": 6,
+            "y": 13,
+            "width": 12,
             "height": 5
           }
         }
@@ -947,6 +924,7 @@
       "name": "nivel_desempenho",
       "displayName": "2. Nível e desempenho",
       "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
       "layout": [
         {
           "widget": {
@@ -954,14 +932,15 @@
             "multilineTextboxSpec": {
               "lines": [
                 "# Nível (IAN) e desempenho (IDA)\n",
-                "A alta do atraso em 2025 vem da **mudança na régua de fases**. A queda do IDA nos Anos Iniciais é **consistente**.\n"
+                "\n",
+                "A alta do atraso em 2025 vem da **mudança na régua de fases**. A queda do IDA nos Anos Iniciais é **consistente**."
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 6,
+            "width": 12,
             "height": 2
           }
         },
@@ -977,10 +956,6 @@
                     {
                       "name": "segmento",
                       "expression": "`segmento`"
-                    },
-                    {
-                      "name": "segmento_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -994,10 +969,6 @@
                     {
                       "name": "segmento",
                       "expression": "`segmento`"
-                    },
-                    {
-                      "name": "segmento_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1011,10 +982,6 @@
                     {
                       "name": "segmento",
                       "expression": "`segmento`"
-                    },
-                    {
-                      "name": "segmento_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1052,8 +1019,8 @@
           "position": {
             "x": 0,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -1068,10 +1035,6 @@
                     {
                       "name": "genero",
                       "expression": "`genero`"
-                    },
-                    {
-                      "name": "genero_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1085,10 +1048,6 @@
                     {
                       "name": "genero",
                       "expression": "`genero`"
-                    },
-                    {
-                      "name": "genero_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1102,10 +1061,6 @@
                     {
                       "name": "genero",
                       "expression": "`genero`"
-                    },
-                    {
-                      "name": "genero_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1141,10 +1096,10 @@
             }
           },
           "position": {
-            "x": 2,
+            "x": 4,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -1159,10 +1114,6 @@
                     {
                       "name": "tipo_instituicao",
                       "expression": "`tipo_instituicao`"
-                    },
-                    {
-                      "name": "tipo_instituicao_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1176,10 +1127,6 @@
                     {
                       "name": "tipo_instituicao",
                       "expression": "`tipo_instituicao`"
-                    },
-                    {
-                      "name": "tipo_instituicao_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1193,10 +1140,6 @@
                     {
                       "name": "tipo_instituicao",
                       "expression": "`tipo_instituicao`"
-                    },
-                    {
-                      "name": "tipo_instituicao_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1232,10 +1175,10 @@
             }
           },
           "position": {
-            "x": 4,
+            "x": 8,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -1317,8 +1260,8 @@
           },
           "position": {
             "x": 0,
-            "y": 3,
-            "width": 3,
+            "y": 4,
+            "width": 6,
             "height": 6
           }
         },
@@ -1416,9 +1359,9 @@
             }
           },
           "position": {
-            "x": 3,
-            "y": 3,
-            "width": 3,
+            "x": 6,
+            "y": 4,
+            "width": 6,
             "height": 6
           }
         },
@@ -1500,8 +1443,8 @@
           },
           "position": {
             "x": 0,
-            "y": 9,
-            "width": 3,
+            "y": 10,
+            "width": 6,
             "height": 6
           }
         },
@@ -1588,9 +1531,9 @@
             }
           },
           "position": {
-            "x": 3,
-            "y": 9,
-            "width": 3,
+            "x": 6,
+            "y": 10,
+            "width": 6,
             "height": 6
           }
         },
@@ -1658,8 +1601,8 @@
           },
           "position": {
             "x": 0,
-            "y": 15,
-            "width": 6,
+            "y": 16,
+            "width": 12,
             "height": 5
           }
         }
@@ -1669,6 +1612,7 @@
       "name": "engajamento_fatores",
       "displayName": "3. Engajamento e fatores",
       "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
       "layout": [
         {
           "widget": {
@@ -1676,14 +1620,15 @@
             "multilineTextboxSpec": {
               "lines": [
                 "# O que anda junto com bons resultados\n",
-                "**Engajamento** é o sinal mais útil: acompanha o desempenho e antecede a saída. A autoavaliação diz pouco sobre a nota.\n"
+                "\n",
+                "**Engajamento** é o sinal mais útil: acompanha o desempenho e antecede a saída. A autoavaliação diz pouco sobre a nota."
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 6,
+            "width": 12,
             "height": 2
           }
         },
@@ -1699,10 +1644,6 @@
                     {
                       "name": "segmento",
                       "expression": "`segmento`"
-                    },
-                    {
-                      "name": "segmento_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1730,8 +1671,8 @@
           "position": {
             "x": 0,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -1746,10 +1687,6 @@
                     {
                       "name": "genero",
                       "expression": "`genero`"
-                    },
-                    {
-                      "name": "genero_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1775,10 +1712,10 @@
             }
           },
           "position": {
-            "x": 2,
+            "x": 4,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -1793,10 +1730,6 @@
                     {
                       "name": "tipo_instituicao",
                       "expression": "`tipo_instituicao`"
-                    },
-                    {
-                      "name": "tipo_instituicao_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1822,10 +1755,10 @@
             }
           },
           "position": {
-            "x": 4,
+            "x": 8,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -1840,10 +1773,6 @@
                     {
                       "name": "ano",
                       "expression": "`ano`"
-                    },
-                    {
-                      "name": "ano_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -1870,9 +1799,9 @@
           },
           "position": {
             "x": 0,
-            "y": 3,
-            "width": 6,
-            "height": 1
+            "y": 4,
+            "width": 12,
+            "height": 2
           }
         },
         {
@@ -1953,8 +1882,8 @@
           },
           "position": {
             "x": 0,
-            "y": 4,
-            "width": 3,
+            "y": 6,
+            "width": 6,
             "height": 6
           }
         },
@@ -2023,9 +1952,9 @@
             }
           },
           "position": {
-            "x": 3,
-            "y": 4,
-            "width": 3,
+            "x": 6,
+            "y": 6,
+            "width": 6,
             "height": 6
           }
         },
@@ -2109,8 +2038,8 @@
           },
           "position": {
             "x": 0,
-            "y": 10,
-            "width": 3,
+            "y": 12,
+            "width": 6,
             "height": 6
           }
         },
@@ -2169,7 +2098,7 @@
                 "showTitle": true,
                 "title": "Alunos que se avaliam bem (IAA 8+) com IDA abaixo de 5",
                 "showDescription": true,
-                "description": "Exclui IAA = 0 (não resposta)."
+                "description": "Só quem respondeu à autoavaliação."
               },
               "mark": {
                 "colors": [
@@ -2179,9 +2108,9 @@
             }
           },
           "position": {
-            "x": 3,
-            "y": 10,
-            "width": 3,
+            "x": 6,
+            "y": 12,
+            "width": 6,
             "height": 6
           }
         },
@@ -2251,8 +2180,8 @@
           },
           "position": {
             "x": 0,
-            "y": 16,
-            "width": 3,
+            "y": 18,
+            "width": 6,
             "height": 5
           }
         },
@@ -2321,9 +2250,9 @@
             }
           },
           "position": {
-            "x": 3,
-            "y": 16,
-            "width": 3,
+            "x": 6,
+            "y": 18,
+            "width": 6,
             "height": 5
           }
         }
@@ -2333,6 +2262,7 @@
       "name": "prioridade",
       "displayName": "4. Quem acompanhar agora",
       "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
       "layout": [
         {
           "widget": {
@@ -2340,14 +2270,15 @@
             "multilineTextboxSpec": {
               "lines": [
                 "# Prioridade de acompanhamento\n",
-                "Um ponto por sinal: **IEG < 8, IDA < 5, IPV < 6,5 e atraso de fase**. Alta = 3 ou 4 sinais. É uma triagem para orientar a conversa, não um diagnóstico.\n"
+                "\n",
+                "Um ponto por sinal: **IEG < 8, IDA < 5, IPV < 6,5 e atraso de fase**. Alta = 3 ou 4 sinais. É uma triagem para orientar a conversa, não um diagnóstico."
               ]
             }
           },
           "position": {
             "x": 0,
             "y": 0,
-            "width": 6,
+            "width": 12,
             "height": 2
           }
         },
@@ -2363,10 +2294,6 @@
                     {
                       "name": "segmento",
                       "expression": "`segmento`"
-                    },
-                    {
-                      "name": "segmento_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -2380,10 +2307,6 @@
                     {
                       "name": "segmento",
                       "expression": "`segmento`"
-                    },
-                    {
-                      "name": "segmento_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -2397,10 +2320,6 @@
                     {
                       "name": "segmento",
                       "expression": "`segmento`"
-                    },
-                    {
-                      "name": "segmento_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -2438,8 +2357,8 @@
           "position": {
             "x": 0,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -2454,10 +2373,6 @@
                     {
                       "name": "genero",
                       "expression": "`genero`"
-                    },
-                    {
-                      "name": "genero_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -2471,10 +2386,6 @@
                     {
                       "name": "genero",
                       "expression": "`genero`"
-                    },
-                    {
-                      "name": "genero_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -2488,10 +2399,6 @@
                     {
                       "name": "genero",
                       "expression": "`genero`"
-                    },
-                    {
-                      "name": "genero_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -2527,10 +2434,10 @@
             }
           },
           "position": {
-            "x": 2,
+            "x": 4,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -2545,10 +2452,6 @@
                     {
                       "name": "tipo_instituicao",
                       "expression": "`tipo_instituicao`"
-                    },
-                    {
-                      "name": "tipo_instituicao_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -2562,10 +2465,6 @@
                     {
                       "name": "tipo_instituicao",
                       "expression": "`tipo_instituicao`"
-                    },
-                    {
-                      "name": "tipo_instituicao_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -2579,10 +2478,6 @@
                     {
                       "name": "tipo_instituicao",
                       "expression": "`tipo_instituicao`"
-                    },
-                    {
-                      "name": "tipo_instituicao_associativity",
-                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
                     }
                   ],
                   "disaggregated": false
@@ -2618,10 +2513,10 @@
             }
           },
           "position": {
-            "x": 4,
+            "x": 8,
             "y": 2,
-            "width": 2,
-            "height": 1
+            "width": 4,
+            "height": 2
           }
         },
         {
@@ -2662,8 +2557,8 @@
           },
           "position": {
             "x": 0,
-            "y": 3,
-            "width": 2,
+            "y": 4,
+            "width": 4,
             "height": 3
           }
         },
@@ -2709,8 +2604,8 @@
           },
           "position": {
             "x": 0,
-            "y": 6,
-            "width": 2,
+            "y": 7,
+            "width": 4,
             "height": 3
           }
         },
@@ -2779,9 +2674,9 @@
             }
           },
           "position": {
-            "x": 2,
-            "y": 3,
-            "width": 4,
+            "x": 4,
+            "y": 4,
+            "width": 8,
             "height": 6
           }
         },
@@ -2845,8 +2740,8 @@
           },
           "position": {
             "x": 0,
-            "y": 9,
-            "width": 6,
+            "y": 10,
+            "width": 12,
             "height": 4
           }
         },
@@ -2905,123 +2800,80 @@
               }
             ],
             "spec": {
-              "version": 1,
+              "version": 2,
               "widgetType": "table",
               "encodings": {
                 "columns": [
                   {
                     "fieldName": "id_aluno",
-                    "title": "Aluno",
-                    "displayName": "Aluno",
-                    "type": "string",
-                    "displayAs": "string",
-                    "visible": true,
-                    "order": 0,
-                    "alignContent": "left"
+                    "displayName": "Aluno"
                   },
                   {
                     "fieldName": "segmento",
-                    "title": "Segmento",
-                    "displayName": "Segmento",
-                    "type": "string",
-                    "displayAs": "string",
-                    "visible": true,
-                    "order": 1,
-                    "alignContent": "left"
+                    "displayName": "Segmento"
                   },
                   {
                     "fieldName": "fase_nome",
-                    "title": "Fase",
-                    "displayName": "Fase",
-                    "type": "string",
-                    "displayAs": "string",
-                    "visible": true,
-                    "order": 2,
-                    "alignContent": "left"
+                    "displayName": "Fase"
                   },
                   {
                     "fieldName": "turma",
-                    "title": "Turma",
-                    "displayName": "Turma",
-                    "type": "string",
-                    "displayAs": "string",
-                    "visible": true,
-                    "order": 3,
-                    "alignContent": "left"
+                    "displayName": "Turma"
                   },
                   {
                     "fieldName": "sinais",
-                    "title": "Sinais",
-                    "displayName": "Sinais",
-                    "type": "string",
-                    "displayAs": "string",
-                    "visible": true,
-                    "order": 4,
-                    "alignContent": "left"
+                    "displayName": "Sinais"
                   },
                   {
                     "fieldName": "n_sinais_risco",
-                    "title": "Nº de sinais",
-                    "displayName": "Nº de sinais",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "visible": true,
-                    "order": 5,
-                    "alignContent": "right",
-                    "numberFormat": "0"
+                    "displayName": "Nº de sinais"
                   },
                   {
                     "fieldName": "inde",
-                    "title": "INDE",
                     "displayName": "INDE",
-                    "type": "decimal",
-                    "displayAs": "number",
-                    "visible": true,
-                    "order": 6,
-                    "alignContent": "right",
-                    "numberFormat": "0.00"
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   },
                   {
                     "fieldName": "ida",
-                    "title": "IDA",
                     "displayName": "IDA",
-                    "type": "decimal",
-                    "displayAs": "number",
-                    "visible": true,
-                    "order": 7,
-                    "alignContent": "right",
-                    "numberFormat": "0.00"
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   },
                   {
                     "fieldName": "ieg",
-                    "title": "IEG",
                     "displayName": "IEG",
-                    "type": "decimal",
-                    "displayAs": "number",
-                    "visible": true,
-                    "order": 8,
-                    "alignContent": "right",
-                    "numberFormat": "0.00"
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   },
                   {
                     "fieldName": "ipv",
-                    "title": "IPV",
                     "displayName": "IPV",
-                    "type": "decimal",
-                    "displayAs": "number",
-                    "visible": true,
-                    "order": 9,
-                    "alignContent": "right",
-                    "numberFormat": "0.00"
+                    "format": {
+                      "type": "number-plain",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   }
                 ]
               },
-              "invisibleColumns": [],
-              "allowHTMLByDefault": false,
-              "itemsPerPage": 25,
-              "paginationSize": "default",
-              "condensed": true,
-              "withRowNumber": false,
               "frame": {
                 "showTitle": true,
                 "title": "Lista de prioridade Alta em 2025",
@@ -3032,8 +2884,8 @@
           },
           "position": {
             "x": 0,
-            "y": 13,
-            "width": 6,
+            "y": 14,
+            "width": 12,
             "height": 9
           }
         }
@@ -3041,6 +2893,37 @@
     }
   ],
   "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F5F7FA",
+        "dark": "#16202B"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#1E2B38"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#1E2B38"
+      },
+      "fontColor": {
+        "light": "#1B2A3A",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#1F4E79",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#1F4E79",
+        "#2A9D8F",
+        "#E9A23B",
+        "#C8553D",
+        "#8A94A6",
+        "#6D597A"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    },
     "genieSpace": {
       "isEnabled": true,
       "enablementMode": "ENABLED"

@@ -40,7 +40,8 @@ DEFINIÇÕES
 LIMITES: DIGA QUE NÃO É POSSÍVEL RESPONDER
 - atingiu_pv só existe em 2022. Para outros anos, ofereça a média do IPV e explique a diferença.
 - IPP não existe em 2022. IPV e IPP são nulos na Casa Mágica em 2025.
-- IAA = 0 é provável não resposta: exclua das médias e correlações de autoavaliação e avise.
+- iaa nulo = aluno sem autoavaliação (iaa_sem_resposta; cerca de 20% em 2023). Não use iaa_original em médias.
+- INDE e Pedra oficiais são o padrão. Eles contaram a autoavaliação ausente como zero. Ao comparar 2023 com outros anos, mostre também inde_ajustado (ou movimento_pedra_ajustado) e explique a diferença.
 - Não há dados de renda, raça, frequência, motivo de saída nem grupo de comparação.
 - Nunca afirme que o programa causou uma mudança. Diga que está associado e cite que não há grupo de comparação.
 - Não exponha dados de um aluno específico além do código anonimizado."""

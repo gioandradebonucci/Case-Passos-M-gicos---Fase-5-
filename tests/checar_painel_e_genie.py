@@ -14,15 +14,16 @@ def checar(spark, carregar):
     visuais, nomes = 0, set()
     for pg in painel["pages"]:
         ocupado = set()
+        assert pg["layoutVersion"] == "GRID_V1"
         for item in pg["layout"]:
             wd, pos = item["widget"], item["position"]
             assert wd["name"] not in nomes, f"nome repetido: {wd['name']}"
             nomes.add(wd["name"])
             celulas = {(x, y) for x in range(pos["x"], pos["x"] + pos["width"]) for y in range(pos["y"], pos["y"] + pos["height"])}
-            assert not celulas & ocupado and pos["x"] + pos["width"] <= 6, f"sobreposição em {pg['name']}/{wd['name']}"
+            assert not celulas & ocupado and pos["x"] + pos["width"] <= 12, f"sobreposição em {pg['name']}/{wd['name']}"
             ocupado |= celulas
             for q in wd.get("queries", []):
-                campos = [c for c in q["query"]["fields"] if "associative_filter" not in c["expression"]]
+                campos = q["query"]["fields"]
                 dims = [c["expression"] for c in campos if "(" not in c["expression"]]
                 sql = f"SELECT {', '.join(c['expression'] + ' AS `' + c['name'] + '`' for c in campos)} FROM ds_{q['query']['datasetName']}"
                 if dims and not q["query"]["disaggregated"]:
@@ -30,6 +31,8 @@ def checar(spark, carregar):
                 linhas = spark.sql(sql).collect()
                 assert linhas and any(v is not None for v in linhas[0]), f"visual vazio: {wd['name']}"
                 visuais += 1
+        largura = max(x for x, _ in ocupado) + 1, max(y for _, y in ocupado) + 1
+        assert largura[0] == 12 and len(ocupado) == largura[0] * largura[1], f"espaço vazio na página {pg['name']}"
     print(f"[ok] dashboard: {len(painel['datasets'])} conjuntos e {visuais} consultas de visuais/filtros")
 
     # 2. Genie: SQL de exemplos, medidas, filtros e testes roda; pacote segue as regras da API

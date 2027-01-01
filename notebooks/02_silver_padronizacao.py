@@ -14,7 +14,8 @@
 # MAGIC | 5 | Datas de nascimento de 2023 com dia/mês invertidos; idades gravadas como data | Correção explícita |
 # MAGIC | 6 | Casa Mágica 2025 grava ITP/OE nas colunas IPP/IPV | Movidos para `itp`/`oe` |
 # MAGIC | 7 | Pedra com grafias diferentes e valor `INCLUIR` | Padronizada; `pedra_status` |
-# MAGIC | 8 | Nomes reais de avaliadores na aba 2025 | Colunas de avaliador não passam para a silver (privacidade) |
+# MAGIC | 8 | IAA = 0 (não resposta) e notas de 10,002 ou 10,01 | IAA nulo com `iaa_original` e `iaa_sem_resposta`; teto de 10 |
+# MAGIC | 9 | Nomes reais de avaliadores na aba 2025 | Colunas de avaliador não passam para a silver (privacidade) |
 
 # COMMAND ----------
 
@@ -144,10 +145,16 @@ df = (base
     .withColumn("escola", F.trim("escola_raw"))
     # --- indicadores ---
     .withColumn("inde", num("inde_raw"))
-    .withColumn("iaa", num("iaa_raw")).withColumn("ieg", num("ieg_raw"))
+    # IAA = 0 é tratado como não resposta: vira nulo, com o valor original guardado. Sobras de arredondamento acima de 10 viram 10.
+    .withColumn("iaa_original", num("iaa_raw"))
+    .withColumn("iaa_sem_resposta", F.coalesce(F.col("iaa_original") == 0, F.lit(False)))
+    .withColumn("iaa", F.when(F.col("iaa_original") > 0, F.least(F.col("iaa_original"), F.lit(10.0))))
+    .withColumn("ieg", num("ieg_raw"))
     .withColumn("ips", num("ips_raw")).withColumn("ida", num("ida_raw"))
     .withColumn("ian", num("ian_raw"))
     .withColumn("ipp_lido", num("ipp_raw")).withColumn("ipv_lido", num("ipv_raw"))
+    # o teste de nulo é necessário: least() ignora nulos e devolveria 10
+    .withColumn("ipv_lido", F.when(F.col("ipv_lido").isNotNull(), F.least(F.col("ipv_lido"), F.lit(10.0))))
     # Casa Mágica 2025: as colunas IPP/IPV da planilha contêm ITP e OE
     .withColumn("cm25", (F.col("ano_pede") == 2025) & F.col("casa_magica"))
     .withColumn("itp", F.when(F.col("cm25"), F.col("ipp_lido")))

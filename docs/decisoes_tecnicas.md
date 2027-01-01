@@ -27,7 +27,7 @@ passos_silver.aluno_ano · crosswalk_ra_2025 · historico_pedra · recomendacao_
         │  03_gold_camada_analitica
         ▼
 passos_gold.fato_aluno_ano · fato_transicao_anual · dim_fase · dim_indicador · vw_*
-        │  04_qualidade_dados (35 checagens) · 05_analises_negocio · 06_avaliacao_regra_risco
+        │  04_qualidade_dados (36 checagens) · 05_analises_negocio · 06_avaliacao_regra_risco
         ▼
 AI/BI Dashboard (08)  +  Genie (07)  ──►  09_validar_genie (Genie x SQL de referência)
 ```
@@ -135,7 +135,8 @@ Regressão linear do INDE sobre os indicadores, por ano:
 | 2023, 2024, 2025 | IAN 0,1 · IDA 0,2 · IEG 0,2 · IAA 0,1 · IPS 0,1 · IPP 0,1 · IPV 0,2 | ≈ 0 |
 | 2022 | aproximado (a aba não traz IPP) | 0,11 |
 
-`inde_recalculado` reproduz o INDE da planilha em todas as 3.047 linhas de 2023-2025 com diferença máxima de 0,015 (C09).
+`inde_recalculado` reproduz o INDE da planilha em todas as 3.047 linhas de 2023-2025 com diferença máxima de 0,015 (C09),
+usando `iaa_original`. Ou seja, o INDE oficial contou como zero a autoavaliação de quem não respondeu (ver 2.8).
 
 ### 2.7 Campos que só existem em alguns anos
 
@@ -147,15 +148,45 @@ Regressão linear do INDE sobre os indicadores, por ano:
 | `escola` | 2024-2025 | - |
 | Recomendações de avaliadores | só 2022 tem texto | `silver.recomendacao_avaliador` |
 
-### 2.8 Valores atípicos mantidos como na origem
+### 2.8 Valores atípicos e autoavaliação sem resposta
 
-* **IAA 2024**: todos os valores vêm com +0,002 (`9,002`, `9,502`, `10,002`); 122 alunos com 10,002.
-* **IPV 2023**: 26 alunos com 10,01.
-* **IAA 2023**: 190 alunos com IAA = 0, provavelmente não resposta. Não removemos, mas o Genie e o dashboard são
-  instruídos a sinalizar isso em análises de autoavaliação (Q4).
-* **IPS**: escala discreta (poucos valores distintos, como 2,52 / 5,0 / 7,52).
+| Caso | Volume | Decisão | Motivo |
+|---|---|---|---|
+| IAA = 0 | 259 linhas: 39, **190**, 20 e 10 (2022 a 2025); 255 no escopo | `iaa` nulo; `iaa_original` e `iaa_sem_resposta` guardam a origem; **o aluno fica** | É provável não resposta, e o INDE oficial a contou como zero |
+| IAA 10,002 (2024) e IPV 10,01 (2023) | 122 e 26 alunos | limitar a 10 | Sobra de arredondamento. Efeito nas médias menor que 0,001 |
+| IDA = 0 e IEG = 0 | 24 e 8 linhas | manter | Não dá para separar nota zero de prova não feita. Sem eles, a queda do IDA nos Anos Iniciais é a mesma (`q2_sensibilidade_ida_zero`) |
+| IPS em degraus (2,52 / 5,0 / 7,52) | todos | manter | É a escala do indicador, não erro |
 
-A checagem de escala (C05) usa tolerância de 0,05 acima de 10 e registra esses casos (I00).
+**Por que o zero de 2023 parece não resposta.** Atinge 20,0% dos alunos, entre 17% e 24% em todas as fases. Esses alunos têm IDA e IEG próximos dos demais
+(6,41 contra 6,74; 8,40 contra 8,78) e, nos outros anos, se dão notas acima de 8. É uma inferência: a planilha não informa o motivo.
+
+**Por que não remover os alunos.** Compare as três opções (`q10_alternativas_de_tratamento`, `q10_sensibilidade_autoavaliacao`):
+
+| 2023 | Manter o zero | Remover o aluno | Anular só o IAA (adotado) |
+|---|---|---|---|
+| Alunos na análise | 931 | 745 | 931 |
+| IAA médio | 6,91 | 8,63 | 8,63 |
+| IDA médio | 6,67 | 6,74 | 6,67 |
+| Correlação IAA x INDE | 0,53 (inflada) | 0,28 | 0,28 |
+
+Remover custaria um quinto do ano e apagaria IDA, IEG e Pedra válidos. Também criaria viés: em 2022, 2024 e 2025, quem não respondeu tem desempenho bem menor
+(por exemplo, IDA de 3,87 contra 6,40 em 2024). São justamente alunos que a equipe precisa enxergar.
+
+**Efeito no INDE.** O IAA pesa 0,1. Para quem não respondeu, `inde_ajustado = INDE / 0,9` refaz o índice com os demais indicadores; para os outros, é igual ao oficial.
+
+| | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|
+| INDE oficial | 7,04 | 7,34 | 7,40 | 7,38 |
+| INDE ajustado | 7,06 | 7,49 | 7,41 | 7,39 |
+| % Quartzo oficial | 15,3 | 7,7 | 10,6 | 11,8 |
+| % Quartzo ajustado | 14,7 | 4,1 | 10,2 | 11,6 |
+
+**O que muda.** 2023 foi melhor do que o número oficial mostra: 131 alunos mudariam de Pedra. De 2023 a 2025 o INDE recua um pouco, em vez de ficar estável.
+**O que não muda.** O retrato de 2025, a queda do IDA, a regra de prioridade (não usa IAA) e a lista de 168 alunos. Com a Pedra ajustada no desfecho,
+a regra acerta 77,8% em 2024, contra 78,4% (`q9_sensibilidade_desfecho`).
+
+INDE e Pedra **oficiais** seguem como número principal, porque são os que a associação divulga. O ajustado é uma estimativa nossa e aparece ao lado quando a comparação envolve 2023.
+Checagens: C18 (tratamento), I00 e I03 (volumes e efeito).
 
 ### 2.9 Escopo das análises de indicadores
 
@@ -201,7 +232,7 @@ Um ponto para cada sinal: IEG < 8, IDA < 5, IPV < 6,5 e `defasagem_regua_2024` <
 
 | Decisão | Motivo |
 |---|---|
-| Regra de pontos, e não modelo | No teste de 2024, com a mesma lista de 185 alunos, acerta 78,4%, contra 79,5% da regressão logística, e explica o motivo de cada caso. |
+| Regra de pontos, e não modelo | No teste de 2024, com a mesma lista de 185 alunos, acerta 78,4%, contra 80,5% da regressão logística, e explica o motivo de cada caso. |
 | Desfecho = saiu da base ou ficou com INDE até 6 | São os dois resultados que a equipe quer evitar e que os dados permitem observar. O motivo da saída não existe na base. |
 | Só Anos Iniciais e Finais na avaliação | No Ensino Médio, a saída se confunde com conclusão e ida à universidade. |
 | Régua 2024 no sinal de defasagem | Com a régua oficial de 2025, o sinal dispararia para 58% dos alunos e perderia poder de separação. |

@@ -17,6 +17,7 @@ A configuração completa está em [`notebooks/_genie_config.py`](../notebooks/_
 * Seguir alunos por `id_aluno`, nunca pelo RA, que mudou em 2025.
 * Ligar os dois fatos por `id_aluno` **e** `ano_pede = ano_base`. Sem a segunda condição há duplicação.
 * Ao comparar o atraso de 2025 com anos anteriores, mostrar a régua oficial e a régua 2024.
+* Ao comparar o INDE ou a Pedra de 2023 com outros anos, mostrar também o valor ajustado, sem o efeito de quem não respondeu à autoavaliação.
 * Comparar fases entre anos só por `segmento`.
 * Dizer que não é possível responder quando o dado não existe (ponto de virada após 2022, renda, motivo de saída, efeito causal).
 

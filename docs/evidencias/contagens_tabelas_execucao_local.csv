@@ -11,7 +11,7 @@ passos_silver.recomendacao_avaliador,2876
 passos_gold.avaliacao_risco,6
 passos_gold.dim_fase,25
 passos_gold.dim_indicador,10
-passos_gold.dq_resultados,35
+passos_gold.dq_resultados,36
 passos_gold.fato_aluno_ano,4092
 passos_gold.fato_transicao_anual,2116
 passos_gold.vw_distribuicao_defasagem,44

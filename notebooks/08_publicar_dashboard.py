@@ -44,9 +44,10 @@ try:
     dashboard_id = publicar_painel(painel)
 except Exception as erro:
     print(f"[!] A API recusou a ligação automática com o Genie: {erro}\nPublicando sem ela (ligue em Settings > Genie).")
-    painel.pop("uiSettings", None)
+    painel["uiSettings"].pop("genieSpace", None)
     dashboard_id = publicar_painel(painel)
 
+# embed_credentials: quem abre o painel lê os dados com a permissão de quem publicou. Troque para False se cada pessoa deve usar a própria.
 api("POST", f"/api/2.0/lakeview/dashboards/{dashboard_id}/published", {"embed_credentials": True, "warehouse_id": warehouse_id()})
 url = f"{host()}/dashboardsv3/{dashboard_id}/published"
 salvar_artefato("dashboard", dashboard_id, url)

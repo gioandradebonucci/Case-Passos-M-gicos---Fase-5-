@@ -56,10 +56,12 @@ Tabela principal de análise: uma linha por aluno e ano, com todos os indicadore
 | `ian` | IAN - Indicador de Adequação de Nível (2,5 / 5 / 10). |
 | `ida` | IDA - Indicador de Desempenho Acadêmico (0-10). |
 | `ieg` | IEG - Indicador de Engajamento (0-10). |
-| `iaa` | IAA - Indicador de Autoavaliação (0-10). |
+| `iaa` | IAA - Indicador de Autoavaliação (0-10). Nulo quando a planilha traz 0, que tratamos como não resposta (ver iaa_sem_resposta). Limitado a 10. |
+| `iaa_original` | IAA exatamente como na planilha, com os zeros. Só para auditoria e para reproduzir o INDE oficial: não use em médias. |
+| `iaa_sem_resposta` | Verdadeiro quando o IAA da planilha é 0 (provável não resposta à autoavaliação). Em 2023 são cerca de 20% dos alunos. |
 | `ips` | IPS - Indicador Psicossocial (0-10). |
 | `ipp` | IPP - Indicador Psicopedagógico (0-10). Ausente em 2022. Nulo para a Casa Mágica 2025 (ver itp). |
-| `ipv` | IPV - Indicador do Ponto de Virada (0-10). Nulo para a Casa Mágica 2025 (ver oe). |
+| `ipv` | IPV - Indicador do Ponto de Virada (0-10), limitado a 10. Nulo para a Casa Mágica 2025 (ver oe). |
 | `itp` | ITP - Interpessoal e Intrapessoal, só Casa Mágica 2025 (substitui o IPP). |
 | `oe` | OE - Orientação de Estudos, só Casa Mágica 2025 (substitui o IPV). |
 | `inde` | INDE - Índice do Desenvolvimento Educacional do ano (0-10). |
@@ -83,6 +85,8 @@ Tabela principal de análise: uma linha por aluno e ano, com todos os indicadore
 | `linha_excel` | Número da linha na aba de origem (rastreabilidade). |
 | `em_escopo_indicadores` | Verdadeiro quando o aluno tem INDE e não é Universitário/Formado. Filtro padrão para análises de indicadores. |
 | `inde_recalculado` | INDE recalculado a partir dos indicadores com os pesos oficiais (validação). Nulo em 2022 (sem IPP). |
+| `inde_ajustado` | INDE sem o efeito da não resposta. Igual ao oficial, exceto para quem tem iaa_sem_resposta: nesses casos a nota ausente entrou como zero, e o índice é refeito com os demais indicadores (INDE / 0,9). Use para comparar 2023 com outros anos. É estimativa. |
+| `pedra_ajustada` | Pedra correspondente ao inde_ajustado. Igual à oficial para quem respondeu à autoavaliação. |
 | `pedra_pela_regra` | Pedra derivada do INDE pelos cortes observados nos dados: <6 Quartzo, 6-7 Ágata, 7-8 Ametista, >=8 Topázio. |
 | `gap_iaa_ida` | IAA - IDA: positivo = aluno se avalia acima do desempenho acadêmico medido. |
 | `gap_iaa_ieg` | IAA - IEG: positivo = aluno se avalia acima do engajamento medido. |
@@ -118,6 +122,8 @@ Uma linha por aluno presente em dois anos consecutivos, com valores no ano base 
 | `movimento_pedra` | Subiu, Manteve ou Caiu (comparando pedra_ordem). |
 | `faixa_defasagem_base` | Faixa de defasagem no ano base. |
 | `faixa_defasagem_seguinte` | Faixa de defasagem no ano seguinte. |
+| `delta_inde_ajustado` | INDE ajustado seguinte - base. Sem o efeito da não resposta à autoavaliação. |
+| `movimento_pedra_ajustado` | Subiu, Manteve ou Caiu, pela pedra_ajustada. Use para comparar períodos que envolvem 2023. |
 | `comparavel_inde` | Falso quando a metodologia do INDE muda entre os anos (ex.: entrada na Casa Mágica 2025). |
 | `inde_base` | INDE no ano base. |
 | `inde_seguinte` | INDE no ano seguinte. |
@@ -222,10 +228,12 @@ Uma linha por aluno e ano PEDE (2022-2025), com colunas padronizadas e fases har
 | `ian` | IAN - Indicador de Adequação de Nível (2,5 / 5 / 10). |
 | `ida` | IDA - Indicador de Desempenho Acadêmico (0-10). |
 | `ieg` | IEG - Indicador de Engajamento (0-10). |
-| `iaa` | IAA - Indicador de Autoavaliação (0-10). |
+| `iaa` | IAA - Indicador de Autoavaliação (0-10). Nulo quando a planilha traz 0, que tratamos como não resposta (ver iaa_sem_resposta). Limitado a 10. |
+| `iaa_original` | IAA exatamente como na planilha, com os zeros. Só para auditoria e para reproduzir o INDE oficial: não use em médias. |
+| `iaa_sem_resposta` | Verdadeiro quando o IAA da planilha é 0 (provável não resposta à autoavaliação). Em 2023 são cerca de 20% dos alunos. |
 | `ips` | IPS - Indicador Psicossocial (0-10). |
 | `ipp` | IPP - Indicador Psicopedagógico (0-10). Ausente em 2022. Nulo para a Casa Mágica 2025 (ver itp). |
-| `ipv` | IPV - Indicador do Ponto de Virada (0-10). Nulo para a Casa Mágica 2025 (ver oe). |
+| `ipv` | IPV - Indicador do Ponto de Virada (0-10), limitado a 10. Nulo para a Casa Mágica 2025 (ver oe). |
 | `itp` | ITP - Interpessoal e Intrapessoal, só Casa Mágica 2025 (substitui o IPP). |
 | `oe` | OE - Orientação de Estudos, só Casa Mágica 2025 (substitui o IPV). |
 | `inde` | INDE - Índice do Desenvolvimento Educacional do ano (0-10). |
@@ -304,7 +312,7 @@ Todas em `passos_gold`, filtrando `em_escopo_indicadores = true` (exceto a de pe
 | IAN | Indicador de Adequação de Nível | Acadêmica | Defasagem = fase efetiva - fase ideal. IAN = 10 se defasagem >= 0; 5 se -1 ou -2; 2,5 se <= -3. | 0.1 / 0.0 | 2022-2025 | Regra verificada em 100% das linhas. Não entra no INDE da Casa Mágica. |
 | IDA | Indicador de Desempenho Acadêmico | Acadêmica | (Matemática + Português + Inglês) / 3. Casa Mágica (2025): média de todas as disciplinas do boletim. | 0.2 / 0.5 | 2022-2025 | Inglês só existe para parte das fases (muitos nulos). |
 | IEG | Indicador de Engajamento | Acadêmica | Soma das pontuações das tarefas realizadas e registradas / número de tarefas. | 0.2 / 0.1 | 2022-2025 |  |
-| IAA | Indicador de Autoavaliação | Psicossocial | Soma das pontuações das respostas / número de perguntas (cada pergunta 0 a 10). | 0.1 / 0.1 | 2022-2025 | Em 2023 há 190 alunos com IAA = 0, possivelmente não resposta: interpretar com cautela. |
+| IAA | Indicador de Autoavaliação | Psicossocial | Soma das pontuações das respostas / número de perguntas (cada pergunta 0 a 10). | 0.1 / 0.1 | 2022-2025 | Zero na planilha é tratado como não resposta (259 casos, 190 em 2023) e fica nulo. O INDE oficial contou esses zeros. |
 | IPS | Indicador Psicossocial | Psicossocial | Soma das pontuações dos avaliadores / número de avaliadores. | 0.1 / 0.1 | 2022-2025 | Assume poucos valores distintos (escala discreta). |
 | IPP | Indicador Psicopedagógico | Psicopedagógica | Soma das avaliações psicopedagógicas / número de avaliações. | 0.1 / 0.0 | 2023-2025 | Ausente na aba 2022. Na Casa Mágica é substituído pelo ITP. |
 | IPV | Indicador do Ponto de Virada | Psicopedagógica | Análise longitudinal dos avaliadores (média das notas de ponto de virada). | 0.2 / 0.0 | 2022-2025 | O rótulo binário 'Atingiu PV' só existe em 2022. Na Casa Mágica é substituído pelo OE. |

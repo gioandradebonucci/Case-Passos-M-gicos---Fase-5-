@@ -47,9 +47,9 @@ salvar_tabela(spark.createDataFrame(INDICADORES, schema_ind),
 # fato_aluno_ano
 # ---------------------------------------------------------------------------
 c = F.col
-inde_padrao = (0.1 * c("ian") + 0.2 * c("ida") + 0.2 * c("ieg") + 0.1 * c("iaa")
+inde_padrao = (0.1 * c("ian") + 0.2 * c("ida") + 0.2 * c("ieg") + 0.1 * c("iaa_original")
                + 0.1 * c("ips") + 0.1 * c("ipp") + 0.2 * c("ipv"))
-inde_cm = 0.5 * c("ida") + 0.1 * (c("ieg") + c("iaa") + c("ips") + c("itp") + c("oe"))
+inde_cm = 0.5 * c("ida") + 0.1 * (c("ieg") + c("iaa_original") + c("ips") + c("itp") + c("oe"))
 
 presenca = aluno_ano.select("id_aluno", "ano_pede").distinct()
 ant = presenca.select("id_aluno", (c("ano_pede") + 1).alias("ano_pede")).withColumn("presente_ano_anterior", F.lit(True))
@@ -66,6 +66,12 @@ fato = (aluno_ano
                 F.when(c("inde").isNull(), None)
                  .when(c("inde") <= 6.0, "Quartzo").when(c("inde") <= 7.0, "Ágata")
                  .when(c("inde") < 8.0, "Ametista").otherwise("Topázio"))
+    # INDE oficial contou a não resposta como zero. O peso do IAA é 0,1: refazemos com os 0,9 restantes
+    .withColumn("inde_ajustado", F.when(c("iaa_sem_resposta"), c("inde") / 0.9).otherwise(c("inde")))
+    .withColumn("pedra_ajustada",
+                F.when(~c("iaa_sem_resposta") | c("inde").isNull(), c("pedra"))
+                 .when(c("inde_ajustado") <= 6.0, "Quartzo").when(c("inde_ajustado") <= 7.0, "Ágata")
+                 .when(c("inde_ajustado") < 8.0, "Ametista").otherwise("Topázio"))
     .withColumn("gap_iaa_ida", F.round(c("iaa") - c("ida"), 3))
     .withColumn("gap_iaa_ieg", F.round(c("iaa") - c("ieg"), 3))
     .join(ant, ["id_aluno", "ano_pede"], "left")
@@ -118,9 +124,14 @@ salvar_tabela(fato, SCHEMA_GOLD, "fato_aluno_ano", DESCRICOES_TABELAS["gold.fato
 # ---------------------------------------------------------------------------
 f = spark.table(tabela(SCHEMA_GOLD, "fato_aluno_ano"))
 ind = ["inde", "ida", "ieg", "iaa", "ips", "ipp", "ipv", "ian", "defasagem"]
-base_cols = ["segmento", "fase_nome", "nivel_2025_min", "pedra", "pedra_ordem", "faixa_defasagem", "metodologia_inde"] + ind
+base_cols = ["segmento", "fase_nome", "nivel_2025_min", "pedra", "pedra_ajustada", "inde_ajustado",
+             "pedra_ordem", "faixa_defasagem", "metodologia_inde"] + ind
 a = f.select("id_aluno", c("ano_pede").alias("ano_base"), *[c(x).alias(f"{x}_base") for x in base_cols])
 b = f.select("id_aluno", (c("ano_pede") - 1).alias("ano_base"), *[c(x).alias(f"{x}_seguinte") for x in base_cols])
+
+def ordem(coluna):
+    return F.array_position(F.array(*[F.lit(p) for p, *_ in PEDRAS]), c(coluna))
+
 
 t = (a.join(b, ["id_aluno", "ano_base"], "inner")
       .withColumn("ano_seguinte", c("ano_base") + 1)
@@ -130,13 +141,19 @@ t = (a.join(b, ["id_aluno", "ano_base"], "inner")
                    .when(c("pedra_ordem_seguinte") > c("pedra_ordem_base"), "Subiu")
                    .when(c("pedra_ordem_seguinte") < c("pedra_ordem_base"), "Caiu")
                    .otherwise("Manteve"))
+      .withColumn("delta_inde_ajustado", F.round(c("inde_ajustado_seguinte") - c("inde_ajustado_base"), 4))
+      .withColumn("movimento_pedra_ajustado",
+                  F.when(c("pedra_ajustada_base").isNull() | c("pedra_ajustada_seguinte").isNull(), None)
+                   .when(ordem("pedra_ajustada_seguinte") > ordem("pedra_ajustada_base"), "Subiu")
+                   .when(ordem("pedra_ajustada_seguinte") < ordem("pedra_ajustada_base"), "Caiu")
+                   .otherwise("Manteve"))
       .withColumn("comparavel_inde", c("metodologia_inde_base") == c("metodologia_inde_seguinte")))
 for x in ind:
     t = t.withColumn(f"delta_{x}", F.round(c(f"{x}_seguinte") - c(f"{x}_base"), 4))
 
 col_t = (["id_aluno", "ano_base", "ano_seguinte", "segmento_base", "segmento_seguinte", "fase_nome_base",
           "fase_nome_seguinte", "avancou_nivel", "pedra_base", "pedra_seguinte", "movimento_pedra",
-          "faixa_defasagem_base", "faixa_defasagem_seguinte", "comparavel_inde"]
+          "movimento_pedra_ajustado", "delta_inde_ajustado", "faixa_defasagem_base", "faixa_defasagem_seguinte", "comparavel_inde"]
          + [f"{x}_{s}" for x in ind for s in ("base", "seguinte")] + [f"delta_{x}" for x in ind])
 salvar_tabela(t.select(*col_t).orderBy("ano_base", "id_aluno"), SCHEMA_GOLD, "fato_transicao_anual",
               DESCRICOES_TABELAS["gold.fato_transicao_anual"], COL_TRANSICAO)
@@ -156,6 +173,8 @@ SELECT ano_pede,
        COUNT(*)                                                   AS alunos,
        ROUND(AVG(inde), 3)                                        AS inde_medio,
        ROUND(AVG(ida), 3) AS ida_medio, ROUND(AVG(ieg), 3) AS ieg_medio,
+       ROUND(AVG(inde_ajustado), 3) AS inde_ajustado_medio,
+       ROUND(100 * AVG(CASE WHEN iaa_sem_resposta THEN 1 ELSE 0 END), 1) AS pct_sem_autoavaliacao,
        ROUND(AVG(iaa), 3) AS iaa_medio, ROUND(AVG(ips), 3) AS ips_medio,
        ROUND(AVG(ipp), 3) AS ipp_medio, ROUND(AVG(ipv), 3) AS ipv_medio,
        ROUND(AVG(ian), 3) AS ian_medio,

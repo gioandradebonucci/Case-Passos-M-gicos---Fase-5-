@@ -8,13 +8,13 @@ C14_2024,alerta,Mesmo aluno 2024->2025: gênero e ano de nascimento coincidem,pa
 I01_inde,informativa,"% nulos de INDE por ano, sem Universitários/Formados",passos_gold.fato_aluno_ano,2022: 0.0%; 2023: 2.1%; 2024: 0.0%; 2025: 0.0%,contexto,INFO
 I01_ida,informativa,"% nulos de IDA por ano, sem Universitários/Formados",passos_gold.fato_aluno_ano,2022: 0.0%; 2023: 1.5%; 2024: 0.0%; 2025: 0.0%,contexto,INFO
 I01_ieg,informativa,"% nulos de IEG por ano, sem Universitários/Formados",passos_gold.fato_aluno_ano,2022: 0.0%; 2023: 1.4%; 2024: 0.0%; 2025: 0.0%,contexto,INFO
-I01_iaa,informativa,"% nulos de IAA por ano, sem Universitários/Formados",passos_gold.fato_aluno_ano,2022: 0.0%; 2023: 0.0%; 2024: 0.0%; 2025: 0.0%,contexto,INFO
+I01_iaa,informativa,"% nulos de IAA por ano, sem Universitários/Formados",passos_gold.fato_aluno_ano,2022: 4.5%; 2023: 20.0%; 2024: 1.9%; 2025: 0.9%,contexto,INFO
 I01_ips,informativa,"% nulos de IPS por ano, sem Universitários/Formados",passos_gold.fato_aluno_ano,2022: 0.0%; 2023: 0.6%; 2024: 0.0%; 2025: 0.0%,contexto,INFO
 I01_ipp,informativa,"% nulos de IPP por ano, sem Universitários/Formados (2022 não tem IPP; em 2025 os nulos são a Casa Mágica, ver ITP/OE)",passos_gold.fato_aluno_ano,2022: 100.0%; 2023: 1.4%; 2024: 0.0%; 2025: 2.8%,contexto,INFO
 I01_ipv,informativa,"% nulos de IPV por ano, sem Universitários/Formados (2022 não tem IPP; em 2025 os nulos são a Casa Mágica, ver ITP/OE)",passos_gold.fato_aluno_ano,2022: 0.0%; 2023: 1.4%; 2024: 0.0%; 2025: 2.8%,contexto,INFO
 I01_nota_ing,informativa,"% nulos de NOTA_ING por ano, sem Universitários/Formados",passos_gold.fato_aluno_ano,2022: 67.1%; 2023: 64.9%; 2024: 55.1%; 2025: 55.2%,contexto,INFO
 I02,informativa,Linhas fora do escopo de indicadores (sem INDE ou Universitários/Formados),passos_gold.fato_aluno_ano,2023: 83; 2024: 102,contexto,INFO
-I03,informativa,Alunos com IAA = 0 em 2023 (possível não resposta),passos_gold.fato_aluno_ano,190,contexto,INFO
+I03,informativa,Alunos em escopo sem autoavaliação (IAA = 0 na planilha) e efeito no INDE médio,passos_gold.fato_aluno_ano,2022: 39 (INDE 7.04 -> 7.06); 2023: 186 (INDE 7.34 -> 7.49); 2024: 20 (INDE 7.4 -> 7.41); 2025: 10 (INDE 7.38 -> 7.39),contexto,INFO
 I04,informativa,Pares de anos consecutivos para análise longitudinal,passos_gold.fato_transicao_anual,2022->2023: 600; 2023->2024: 765; 2024->2025: 751,contexto,INFO
 I05,informativa,Rótulo 'Atingiu PV' fora de 2022,passos_gold.fato_aluno_ano,0,esperado 0: só 2022 tem o rótulo,INFO
 C01_2022,critica,Linhas 2022: bronze = silver = gold,bronze/silver/gold,860/860/860,contagens iguais,OK
@@ -25,7 +25,8 @@ C02,critica,id_aluno único por ano,passos_gold.fato_aluno_ano,0,0 duplicados,OK
 C03,critica,Crosswalk 2025 sem id repetido,passos_silver.crosswalk_ra_2025,0,0 duplicados,OK
 C04,critica,Fase reconhecida e segmento atribuído,passos_gold.fato_aluno_ano,0,0 linhas sem fase/segmento,OK
 C05,critica,"Indicadores dentro de 0 a 10 (tolerância de 0,05 acima de 10)",passos_gold.fato_aluno_ano,0,0 valores fora da escala,OK
-I00,informativa,"Valores ligeiramente acima de 10 na origem (IAA 2024 = 10,002; IPV 2023 = 10,01)",passos_gold.fato_aluno_ano,"2023: IAA 0, IPV 26, outros 0; 2024: IAA 122, IPV 0, outros 0",mantidos como na origem,INFO
+C18,critica,IAA = 0 virou nulo com o original guardado; IAA e IPV limitados a 10,passos_gold.fato_aluno_ano,0,0 exceções,OK
+I00,informativa,"Notas acima de 10 na origem, por arredondamento, limitadas a 10",passos_gold.fato_aluno_ano,IAA 2024: 122; IPV 2023: 26,"efeito nas médias menor que 0,001",INFO
 C06,critica,"IAN só assume 2,5 / 5 / 10",passos_gold.fato_aluno_ano,0,0 valores fora do domínio,OK
 C07,critica,Gênero padronizado,passos_gold.fato_aluno_ano,0,0 nulos,OK
 C08,alerta,"IAN coerente com a defasagem (10 / 5 / 2,5)",passos_gold.fato_aluno_ano,0,0 divergências,OK

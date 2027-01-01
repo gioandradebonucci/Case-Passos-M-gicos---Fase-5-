@@ -135,6 +135,15 @@ FROM {TRANS} WHERE segmento_base LIKE 'Anos%' GROUP BY ALL ORDER BY segmento_bas
 
 # COMMAND ----------
 
+consulta("q2_sensibilidade_ida_zero", f"""
+-- IDA = 0 (notas zeradas) pode ser prova não feita. A tendência muda sem esses casos?
+SELECT segmento_base, ano_base, COUNT(delta_ida) AS alunos, ROUND(AVG(delta_ida), 2) AS variacao_ida,
+       SUM(CASE WHEN ida_base = 0 OR ida_seguinte = 0 THEN 1 ELSE 0 END) AS com_ida_zero,
+       ROUND(AVG(CASE WHEN ida_base > 0 AND ida_seguinte > 0 THEN delta_ida END), 2) AS variacao_sem_ida_zero
+FROM {TRANS} WHERE segmento_base LIKE 'Anos%' GROUP BY ALL ORDER BY 1, 2""")
+
+# COMMAND ----------
+
 consulta("q2_avanco_de_nivel", f"""
 -- A queda dos Anos Iniciais acontece na passagem de nível?
 SELECT ano_base, CASE WHEN avancou_nivel THEN 'Avançou de nível' ELSE 'Ficou no mesmo nível' END AS grupo,
@@ -179,7 +188,8 @@ FROM {FATO} WHERE em_escopo_indicadores GROUP BY ano_pede ORDER BY ano_pede""")
 # MAGIC **O que investigar.** Em 2025, **208 alunos (19,8%) se avaliam com 8 ou mais e têm IDA abaixo de 5**. O oposto é raro: 8 alunos têm IDA 7 ou mais
 # MAGIC e se avaliam abaixo de 7. Uma nota alta no IAA não deve tranquilizar a equipe; serve para abrir conversa com o aluno.
 # MAGIC
-# MAGIC **Cuidado.** IAA igual a 0 foi tratado como não resposta e saiu desta conta (em 2023 eram 190 alunos na base).
+# MAGIC **Cuidado.** IAA igual a 0 foi tratado como não resposta: fica nulo e sai da conta, mas o aluno continua na base. Em 2023 foram 186 alunos (20,0%), espalhados por todas as fases.
+# MAGIC Nos outros anos são poucos (39, 20 e 10), com IDA e engajamento bem menores que os demais: deixar de responder já é um sinal de atenção.
 
 # COMMAND ----------
 
@@ -188,7 +198,17 @@ SELECT ano_pede, COUNT(*) AS alunos_com_resposta, ROUND(CORR(iaa, ida), 2) AS ia
        SUM(CASE WHEN iaa >= 8 AND ida < 5 THEN 1 ELSE 0 END) AS se_ve_bem_com_ida_baixo,
        ROUND(100 * AVG(CASE WHEN iaa >= 8 AND ida < 5 THEN 1 ELSE 0 END), 1) AS pct_se_ve_bem_com_ida_baixo,
        SUM(CASE WHEN iaa < 7 AND ida >= 7 THEN 1 ELSE 0 END) AS se_ve_mal_com_ida_alto
-FROM {FATO} WHERE em_escopo_indicadores AND iaa > 0 GROUP BY ano_pede ORDER BY ano_pede""")
+FROM {FATO} WHERE em_escopo_indicadores AND iaa IS NOT NULL GROUP BY ano_pede ORDER BY ano_pede""")
+
+# COMMAND ----------
+
+consulta("q4_sem_resposta", f"""
+-- Quem não respondeu à autoavaliação? (IAA = 0 na planilha)
+SELECT ano_pede, CASE WHEN iaa_sem_resposta THEN 'Não respondeu' ELSE 'Respondeu' END AS grupo, COUNT(*) AS alunos,
+       ROUND(AVG(ida), 2) AS ida_medio, ROUND(AVG(ieg), 2) AS ieg_medio,
+       ROUND(AVG(inde), 2) AS inde_oficial, ROUND(AVG(inde_ajustado), 2) AS inde_ajustado,
+       SUM(CASE WHEN pedra <> pedra_ajustada THEN 1 ELSE 0 END) AS mudam_de_pedra
+FROM {FATO} WHERE em_escopo_indicadores GROUP BY ALL ORDER BY 1, 2""")
 
 # COMMAND ----------
 
@@ -353,6 +373,16 @@ ORDER BY ano_pede, CASE prioridade WHEN 'Alta' THEN 1 WHEN 'Média' THEN 2 ELSE 
 
 # COMMAND ----------
 
+consulta("q9_sensibilidade_desfecho", f"""
+-- A regra continua funcionando se o desfecho usar a Pedra ajustada? E a IDA = 0?
+SELECT f.ano_pede, COUNT(*) AS alunos_prioridade_alta,
+       ROUND(100 * AVG(CASE WHEN f.desfecho_desfavoravel THEN 1 ELSE 0 END), 1) AS pct_desfecho_oficial,
+       ROUND(100 * AVG(CASE WHEN NOT f.presente_ano_seguinte OR n.pedra_ajustada = 'Quartzo' THEN 1 ELSE 0 END), 1) AS pct_desfecho_ajustado
+FROM {FATO} f LEFT JOIN {FATO} n ON n.id_aluno = f.id_aluno AND n.ano_pede = f.ano_pede + 1
+WHERE f.desfecho_desfavoravel IS NOT NULL AND f.prioridade = 'Alta' GROUP BY 1 ORDER BY 1""")
+
+# COMMAND ----------
+
 consulta("q9_prioridade_2025", f"""
 SELECT segmento_ordem, segmento, COUNT(*) AS alunos,
        SUM(CASE WHEN prioridade = 'Alta' THEN 1 ELSE 0 END) AS alta, SUM(CASE WHEN prioridade = 'Média' THEN 1 ELSE 0 END) AS media,
@@ -369,7 +399,10 @@ FROM {FATO} WHERE ano_pede = 2025 AND prioridade IS NOT NULL GROUP BY ALL ORDER 
 # MAGIC não da evolução de cada aluno.
 # MAGIC
 # MAGIC **Evidência.** Os 321 alunos presentes nos quatro anos praticamente não mudaram de INDE (7,52 para 7,45). Neles, Topázio subiu de 27,7% para 37,4%, mas Quartzo também, de 4,4% para 13,7%: o grupo se polarizou.
-# MAGIC Entre 2024 e 2025, 32,9% caíram de Pedra e 15,7% subiram. Quem sai já tinha INDE menor (6,84 contra 7,58 em 2024), o que eleva a média de quem fica.
+# MAGIC **Ajuste de 2023.** O INDE oficial contou como zero a autoavaliação de quem não respondeu. Sem esse efeito, o INDE de 2023 sobe de 7,34 para 7,49, e a série de 2023 a 2025 passa de
+# MAGIC estável (7,34, 7,40 e 7,38) para levemente decrescente (7,49, 7,41 e 7,39). Quartzo em 2023 seria 4,1%, e não 7,7%. Os mesmos alunos sobem em 2022-23 (28,6% subiram e 16,7% caíram de Pedra) e recuam em 2023-24 (17,8% e 31,7%).
+# MAGIC
+# MAGIC **O recuo mais recente não depende do ajuste.** Entre 2024 e 2025, 32,9% caíram de Pedra e 15,7% subiram. Quem sai já tinha INDE menor (6,84 contra 7,58 em 2024), o que eleva a média de quem fica.
 # MAGIC
 # MAGIC **Por que não atribuir ao programa.** Não há grupo de comparação, a permanência não é aleatória, e a estrutura de fases e a métrica do INDE mudaram no período.
 
@@ -401,6 +434,43 @@ SELECT ano_pede, COUNT(*) AS alunos, ROUND(AVG(inde), 2) AS inde_medio, ROUND(AV
        ROUND(100 * AVG(CASE WHEN pedra = 'Topázio' THEN 1 ELSE 0 END), 1) AS pct_topazio,
        ROUND(100 * AVG(CASE WHEN pedra = 'Quartzo' THEN 1 ELSE 0 END), 1) AS pct_quartzo
 FROM {FATO} JOIN p USING (id_aluno) WHERE em_escopo_indicadores GROUP BY 1 ORDER BY 1""")
+
+# COMMAND ----------
+
+consulta("q10_sensibilidade_autoavaliacao", f"""
+-- O que muda quando a não resposta à autoavaliação deixa de contar como zero no INDE?
+WITH ano AS (
+  SELECT ano_pede, COUNT(*) AS alunos, ROUND(AVG(inde), 2) AS inde_oficial, ROUND(AVG(inde_ajustado), 2) AS inde_ajustado,
+         ROUND(100 * AVG(CASE WHEN pedra = 'Quartzo' THEN 1 ELSE 0 END), 1) AS quartzo_oficial,
+         ROUND(100 * AVG(CASE WHEN pedra_ajustada = 'Quartzo' THEN 1 ELSE 0 END), 1) AS quartzo_ajustado,
+         ROUND(100 * AVG(CASE WHEN pedra = 'Topázio' THEN 1 ELSE 0 END), 1) AS topazio_oficial,
+         ROUND(100 * AVG(CASE WHEN pedra_ajustada = 'Topázio' THEN 1 ELSE 0 END), 1) AS topazio_ajustado
+  FROM {FATO} WHERE em_escopo_indicadores GROUP BY 1),
+p AS (SELECT id_aluno FROM {FATO} WHERE em_escopo_indicadores GROUP BY 1 HAVING COUNT(DISTINCT ano_pede) = 4),
+painel AS (SELECT ano_pede, ROUND(AVG(inde_ajustado), 2) AS painel_inde_ajustado,
+                  ROUND(100 * AVG(CASE WHEN pedra_ajustada = 'Quartzo' THEN 1 ELSE 0 END), 1) AS painel_quartzo_ajustado
+           FROM {FATO} JOIN p USING (id_aluno) WHERE em_escopo_indicadores GROUP BY 1)
+SELECT * FROM ano JOIN painel USING (ano_pede) ORDER BY ano_pede""")
+
+# COMMAND ----------
+
+consulta("q10_movimento_ajustado", f"""
+SELECT ano_base, ano_seguinte, COUNT(*) AS alunos,
+       ROUND(100 * AVG(CASE WHEN movimento_pedra_ajustado = 'Subiu' THEN 1 ELSE 0 END), 1) AS pct_subiu,
+       ROUND(100 * AVG(CASE WHEN movimento_pedra_ajustado = 'Manteve' THEN 1 ELSE 0 END), 1) AS pct_manteve,
+       ROUND(100 * AVG(CASE WHEN movimento_pedra_ajustado = 'Caiu' THEN 1 ELSE 0 END), 1) AS pct_caiu,
+       ROUND(AVG(delta_inde_ajustado), 2) AS variacao_inde
+FROM {TRANS} WHERE movimento_pedra_ajustado IS NOT NULL GROUP BY ALL ORDER BY 1""")
+
+# COMMAND ----------
+
+consulta("q10_alternativas_de_tratamento", f"""
+-- Por que não remover os alunos? Comparação das três opções
+SELECT ano_pede, COUNT(*) AS alunos, SUM(CASE WHEN iaa_sem_resposta THEN 1 ELSE 0 END) AS alunos_removidos,
+       ROUND(AVG(iaa_original), 2) AS iaa_com_zeros, ROUND(AVG(iaa), 2) AS iaa_sem_zeros,
+       ROUND(AVG(ida), 2) AS ida_todos, ROUND(AVG(CASE WHEN NOT iaa_sem_resposta THEN ida END), 2) AS ida_removendo,
+       ROUND(CORR(iaa_original, inde), 2) AS corr_iaa_inde_com_zeros, ROUND(CORR(iaa, inde), 2) AS corr_iaa_inde_sem_zeros
+FROM {FATO} WHERE em_escopo_indicadores GROUP BY 1 ORDER BY 1""")
 
 # COMMAND ----------
 
